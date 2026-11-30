@@ -1121,7 +1121,7 @@ export async function avisarReuniao(db: Db, cfg: AssistenteConfig | null, conver
 }
 
 /** O número escreveu para o oficial (YCloud) nas últimas 24 h? Então cabe mensagem avulsa. */
-async function janelaDe24hAberta(db: Db, para: string): Promise<boolean> {
+export async function janelaDe24hAberta(db: Db, para: string): Promise<boolean> {
   const fim = String(para).replace(/\D/g, '').slice(-8);
   const { data: convs } = await db.from('wa_conversas').select('id, wa_instancias!inner(origem)')
     .like('telefone', `%${fim}`).eq('wa_instancias.origem', 'ycloud');

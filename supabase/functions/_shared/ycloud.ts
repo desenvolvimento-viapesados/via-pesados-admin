@@ -192,6 +192,19 @@ export async function enviarTextoPorYCloud(
   return { id: String(d?.id ?? d?.wamid ?? '') };
 }
 
+/** Imagem ou vídeo por endereço público, com legenda. Só dentro da janela de 24 horas. */
+export async function enviarMidiaPorYCloud(
+  cfg: Config, args: { para: string; tipo: 'image' | 'video'; link: string; legenda?: string },
+): Promise<{ id: string }> {
+  const d = await chamar(cfg, '/whatsapp/messages/sendDirectly', 'POST', {
+    from: cfg.numero,
+    to: args.para,
+    type: args.tipo,
+    [args.tipo]: { link: args.link, ...(args.legenda ? { caption: args.legenda } : {}) },
+  });
+  return { id: String(d?.id ?? d?.wamid ?? '') };
+}
+
 export type NumeroYCloud = {
   id?: string;
   phoneNumber?: string;
