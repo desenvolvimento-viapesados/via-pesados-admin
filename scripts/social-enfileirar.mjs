@@ -42,7 +42,12 @@ async function subir(arquivo, nome) {
   let caminho = arquivo, ext = extname(arquivo).toLowerCase();
   if (['.png', '.webp', '.heic'].includes(ext)) {
     caminho = join(temp, `${basename(arquivo, ext)}.jpg`);
-    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '92', arquivo, '--out', caminho], { stdio: 'ignore' });
+    if (process.platform === 'darwin') {
+      execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '92', arquivo, '--out', caminho], { stdio: 'ignore' });
+    } else {
+      // Fora do Mac (rotina na nuvem): Pillow faz a conversão.
+      execFileSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=92)', arquivo, caminho], { stdio: 'ignore' });
+    }
     ext = '.jpg';
   }
   const mime = ext === '.mp4' ? 'video/mp4' : ['.jpg', '.jpeg'].includes(ext) ? 'image/jpeg' : null;

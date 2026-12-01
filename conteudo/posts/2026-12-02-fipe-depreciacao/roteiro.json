@@ -1,0 +1,125 @@
+{
+ "topo": [
+  "Via Pesados",
+  "@viapesados",
+  "Novembro 2026"
+ ],
+ "slides": [
+  {
+   "tipo": "capa",
+   "foto": "@fotos/sway-azul.jpg",
+   "pos": "50% 50%",
+   "manchete": "Um caminhão parado no pátio perdeu *R$ 546 por dia*",
+   "sub": "A FIPE mostra o preço de hoje. A depreciação mostra quanto ele vai perder"
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/t-sway-estrada.jpg",
+   "pos": "50% 45%",
+   "titulo": "O S-Way 2024 perdeu *R$ 199 mil* em um ano",
+   "corpo": "De R$ 760.469 para R$ 561.088 na Tabela FIPE, de novembro de 2025 a novembro de 2026.",
+   "lista": [
+    "<b>R$ 16,6 mil</b> por mês",
+    "<b>R$ 546</b> por dia"
+   ],
+   "fecha": "E ela não para enquanto ele está no pátio."
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/scania-frota.jpg",
+   "pos": "50% 50%",
+   "titulo": "Todo lojista olha a FIPE. Pouca gente olha a *depreciação*",
+   "corpo": "A FIPE é o preço de hoje. A depreciação é quanto ele perde por mês daqui para frente.",
+   "fecha": "E ela mostra 2 coisas que a tabela do dia esconde."
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/sway-verde.jpg",
+   "pos": "50% 50%",
+   "titulo": "1. Mesmo ano, mesma potência, *8 vezes mais* perda",
+   "lista": [
+    "Volvo FH 540 2024: <b>−R$ 23.648</b>",
+    "Iveco S-Way 540 2024: <b>−R$ 199.381</b>"
+   ],
+   "fecha": "Em um ano na FIPE. Na compra e na troca, a marca pesa."
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/scania-chuva.jpg",
+   "pos": "50% 50%",
+   "titulo": "2. O mais novo nem sempre *segura preço*",
+   "lista": [
+    "Scania R-450 2024: <b>−3,8%</b> (R$ 28 mil)",
+    "Scania R-450 2025: <b>−10,8%</b> (R$ 92 mil)"
+   ],
+   "fecha": "Mesmo modelo, um ano de diferença, o triplo de perda."
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/t-daf.jpg",
+   "pos": "50% 50%",
+   "tela": "telas/tela-2.png",
+   "tela_y": 150,
+   "tela_corte": 150,
+   "titulo": "Fizemos uma ferramenta *grátis* com esses números",
+   "corpo": "Você cola o site da sua loja e vê quanto cada caminhão do seu estoque deprecia por dia."
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/t-meteor.jpg",
+   "pos": "50% 50%",
+   "cartao": {
+    "y": 150,
+    "titulo": "Exemplo · quanto cada um perde por dia",
+    "linhas": [
+     [
+      "Iveco S-Way 540",
+      "2024 · FIPE R$ 561.088",
+      "−R$ 546",
+      "por dia",
+      "r"
+     ],
+     [
+      "Mercedes Actros 2651",
+      "2024 · FIPE R$ 635.995",
+      "−R$ 269",
+      "por dia",
+      "r"
+     ],
+     [
+      "Scania R-450",
+      "2025 · FIPE R$ 759.529",
+      "−R$ 252",
+      "por dia",
+      "r"
+     ],
+     [
+      "Scania R-450",
+      "2024 · FIPE R$ 702.649",
+      "−R$ 77",
+      "por dia",
+      "r"
+     ],
+     [
+      "Volvo FH 540",
+      "2024 · FIPE R$ 765.817",
+      "−R$ 65",
+      "por dia",
+      "r"
+     ]
+    ]
+   },
+   "titulo": "E você vê qual *vender primeiro*",
+   "fecha": "Valores reais da FIPE, nov/2025 a nov/2026."
+  },
+  {
+   "tipo": "cheio",
+   "foto": "@fotos/sway-prancha.jpg",
+   "pos": "50% 50%",
+   "logo_canto": true,
+   "titulo": "É grátis. Comente *FIPE*",
+   "corpo": "Eu te mando o link aqui na DM.",
+   "fecha": "Manda para o seu sócio antes da próxima FIPE."
+  }
+ ]
+}
