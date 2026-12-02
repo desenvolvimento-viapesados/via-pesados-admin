@@ -445,6 +445,8 @@ export const NOME_DA_MENSAGEM: Record<string, string> = {
   cadencia_canais: 'a do dia 4 (canais)', cadencia_vendeu: 'a do dia 10 (vendeu, sai de todos)',
   cadencia_atendimento: 'a do dia 13 (foto, ficha e preço)', cadencia_definicao: 'a do dia 19 (será que é a hora?)',
   cadencia_encerramento: 'a do dia 21 (vou parar de chamar)', cadencia_retomada: 'a da retomada',
+  davi_retomada_1: 'a 1ª retomada do Davi (conversa pela metade)', davi_retomada_2: 'a 2ª retomada do Davi',
+  davi_retomada_3: 'a última retomada do Davi', davi_retorno_combinado: 'o retorno que o Davi combinou',
   [MODELO_SIMPLES]: 'a do vídeo', [MODELO_SIMPLES_NOME]: 'a do vídeo com o nome do vendedor',
 };
 export const STATUS_NA_META: Record<string, string> = {
@@ -655,11 +657,17 @@ export function pediuOutroMomento(texto: string | null | undefined): boolean {
 export type ModeloRespondido =
   | 'prospeccao_unico' | 'prospeccao_filme' | 'prospeccao_simples'
   | 'cadencia_canais' | 'cadencia_vendas' | 'cadencia_vendeu' | 'cadencia_atendimento'
-  | 'cadencia_relatorios' | 'cadencia_definicao' | 'cadencia_encerramento' | 'cadencia_retomada';
+  | 'cadencia_relatorios' | 'cadencia_definicao' | 'cadencia_encerramento' | 'cadencia_retomada'
+  /* A insistência do Davi com quem já conversou e parou de responder (dono, 02/12/2026). */
+  | 'davi_retomada_1' | 'davi_retomada_2' | 'davi_retomada_3' | 'davi_retorno_combinado';
 
 /* Sobre o texto sem acento, minúsculo e com espaços únicos. A ordem importa: canais e retomada
    começam iguais ("oi! aqui e o davi, do via pesados."). */
 const ABERTURAS: [ModeloRespondido, RegExp][] = [
+  ['davi_retomada_1', /^oi, [^!]{1,60}! aqui e o davi, do via pesados\. a nossa conversa sobre\b/],
+  ['davi_retorno_combinado', /^oi, [^!]{1,60}! aqui e o davi, do via pesados\. combinamos de eu te chamar\b/],
+  ['davi_retomada_2', /^oi de novo, [^!]{1,60}! passando pra nao deixar cair no esquecimento\b/],
+  ['davi_retomada_3', /^oi, [^.]{1,60}\. ultima vez que eu te chamo sobre isso\b/],
   ['prospeccao_filme', /^o unico sistema do brasil feito para lojas de veiculos pesados\b[\s\S]{0,80}\bcom o via pesados\b/],
   ['prospeccao_unico', /^o unico sistema do brasil feito para lojas de veiculos pesados\b/],
   ['prospeccao_simples', /^(?:fala, [^!]{1,40}! )?ja imaginou atender seus clientes com essa facilidade\b/],

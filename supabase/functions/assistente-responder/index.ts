@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   type AcaoDoTurno, type AssistenteConfig, type AssistenteConversa, type Uso,
   custo, dentroDoHorario, ETAPAS_SEM_RESPOSTA, esperaDoAgrupamento, explicarViolacoes, fiscal, horarioFalado,
-  janelaAberta, LIMITES, neutro, passouDoTeto, pedidoExplicitoDeParar, ROTULO_DA_ETAPA, somarUso, tetoDoDiaAtingido,
+  janelaAberta, LIMITES, neutro, passouDoTeto, pararNoLote, ROTULO_DA_ETAPA, somarUso, tetoDoDiaAtingido,
   PERSONA, pedidoComOBotao, podeOferecerHorario, falaDoPreco, precoDeHoje, valoresLiberados,
   faltaNaQualificacao, PERGUNTA_DA_QUALIFICACAO, perguntouAlgo, soSimCurto,
   PERGUNTA_DA_DOR, PERGUNTA_DA_DOR_DEPOIS_DE_MARCAR, PERGUNTA_DO_EXEMPLO_DA_DOR, perguntasDeDor, respostaVagaDaDor, temDorConcreta,
@@ -12,11 +12,12 @@ import { type ModeloRespondido, pediuOutroMomento, proximaDataDaCadencia, ultimo
 import {
   type ArgsRegistrar, type Conversa, type Mensagem,
   adiarLoja, aplicarRegistro, carregarConversa, conversaAdiada, chamarClaude, chamarXavier, chaveDaIA, concluirTurno, dormir, encerrarConversa,
-  equipeEscreveu, fixarParaOXavier, horariosParaOferecer, imagensRecentes, lerConfig, lerEstado, lerFatos, lerLoja,
+  equipeEscreveu, fixarParaOXavier, registrarIndicacao, horariosParaOferecer, imagensRecentes, lerConfig, lerEstado, lerFatos, lerLoja,
   linhaDaConversa, REMETENTE_PROSPECCAO, salvarEstado, segredoConfere, transcreverAudios, ultimaEntradaEm, validarMarcacao,
 } from '../_shared/assistente.ts';
 import { FERRAMENTAS, INSTRUCOES, NOME_DO_MODELO_RESPONDIDO, textoDosFatos } from '../_shared/assistente-roteiro.ts';
 import { lerRespostasAutomaticas, RECADO_PARA_A_EQUIPE } from '../_shared/resposta-automatica.ts';
+import { celularesNoTexto } from '../_shared/davi-insistencia.ts';
 
 /**
  * O motor do assistente de vendas: lê a conversa, pensa e responde (ou deixa o rascunho).
@@ -72,6 +73,8 @@ function textoDoEstado(args: {
   porta: ReturnType<typeof podeOferecerHorario>; respostasSuas: number; perguntasFeitas: string[];
   perguntasDeDorDepoisDeMarcar: number; leadRespondeuVago: boolean;
   modeloRespondido: ModeloRespondido | null; podePedirODono: boolean;
+  /** Insistência (dono, 02/12/2026): ele parou de responder e esta é a retomada por texto livre. */
+  retomada?: { numero: number; combinada: boolean; motivo: string | null; desde: string } | null;
 }): string {
   const { estado: e, loja } = args;
   const L: string[] = [];
@@ -134,7 +137,7 @@ function textoDoEstado(args: {
         : args.porta.pode ? `A porta está aberta: convide; o que faltar o especialista vê na reunião${falta.includes('dor') ? ' (a dor você pergunta logo depois do Marcado)' : ''}.`
           : falta[0] === 'dor'
             ? `Próxima pergunta: a da dor, exatamente assim (pode trocar o "E hoje" por um reconhecimento curto do que ele respondeu):\n${PERGUNTA_DA_DOR}\nQuando ele responder, registre a dor (dores) com a frase dele ao pé da letra, mesmo que vaga, e faça o convite.`
-            : `Próxima pergunta: ${PERGUNTA_DA_QUALIFICACAO[falta[0]]}.`);
+            : `Próxima pergunta, se ainda fizer sentido depois de responder ao que ele disse agora: ${PERGUNTA_DA_QUALIFICACAO[falta[0]]}. Se ele mudou o rumo (pediu objetividade, disse que não é com ele, vai passar pra alguém, indicou outra pessoa, não trabalha com pesados), responda a isso e não faça esta pergunta.`);
     /* Só para registrar se ele contar; ninguém pergunta isto (dono, 06/11). */
     const sabe = (v: unknown) => (v ? n(v, 160) : '—');
     L.push('# O resto da loja (NÃO pergunte: registre só se ele contar; o especialista vê na reunião)');
@@ -189,14 +192,23 @@ function textoDoEstado(args: {
     L.push('Diga com honestidade que não conseguiu ouvir o áudio e peça para escrever. Se ele insistir em áudio, chame a equipe (chamar_xavier).');
   }
 
-  L.push('# Agora é com você\nResponda às mensagens marcadas com ► NOVA no fim da conversa, continuando de onde a conversa está. Registre o que aprender e termine com responder.');
+  if (args.retomada) {
+    const r = args.retomada;
+    L.push(`# Retomada ${r.numero} (ele parou de responder)`);
+    L.push(r.combinada
+      ? `Você combinou de chamar ele agora${r.motivo ? ` ("${n(r.motivo, 200)}")` : ''}. Ele não escreveu desde ${r.desde}. Escreva UM balão curto que cumpre o combinado: lembre do que ficou combinado em meia frase e faça a pergunta que faz a conversa andar (com horário pendente, dois horários da lista e "Qual fica melhor?").`
+      : `A sua última mensagem ficou sem resposta (ele escreveu por último ${r.desde}). Você é insistente, mas leve e simpático, nunca cobrando ("oi sumido", "tá aí?", "não me respondeu" são proibidos). Escreva UM balão curto que retoma de onde parou e facilita a resposta: se ficou uma pergunta sem resposta, refaça de outro jeito, mais fácil (com opções ou sim/não); se ofereceu horários, ofereça outros dois da lista ("Ou fica melhor [dia] às [hora]?"); traga junto UMA coisa nova e útil do Via Pesados que combine com o que ele contou, em meia frase. ${r.numero >= 2 ? 'É a segunda vez que você chama sem resposta: deixe a porta aberta com leveza ("se for mais fácil, me responde só com o dia que fica bom").' : ''}`);
+    L.push('Não se apresente de novo, não repita frase que você já mandou nesta conversa, não registre nada que ele não disse. Termine com responder (entendi = por que ele pode ter parado e o que vai fazer ele responder).');
+  } else {
+    L.push('# Agora é com você\nResponda às mensagens marcadas com ► NOVA no fim da conversa, continuando de onde a conversa está. Leia todas juntas e entenda o que ele quis dizer antes de qualquer coisa. Registre o que aprender e termine com responder.');
+  }
   return L.join('\n');
 }
 
 type Resultado = string;
 
 // deno-lint-ignore no-explicit-any
-async function trabalhar(db: any, conversaId: string, token: string, esperar: boolean, chegou: number): Promise<Resultado> {
+async function trabalhar(db: any, conversaId: string, token: string, esperar: boolean, chegou: number, retomada = 0): Promise<Resultado> {
   const limite = chegou + RELOGIO_MS - FOLGA_PARA_MANDAR_MS;
   let e = await lerEstado(db, conversaId);
   if (!e || e.token !== token) return 'outra mensagem chegou depois';
@@ -279,9 +291,11 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
   const ultimaSaida = [...msgs].reverse().find((m) => m.direcao === 'saida')?.created_at ?? null;
   const novas = msgs.filter((m) => m.direcao === 'entrada' && (!ultimaSaida || m.created_at > ultimaSaida));
   const entradaIds = novas.map((m) => m.id);
+  /* Insistência (dono, 02/12/2026): a rotina chamou para retomar e ele continua sem escrever. */
+  const ehRetomada = retomada > 0 && novas.length === 0;
 
   /* ── pediu, sem dúvida, para parar: despedida fixa, sem IA ───── */
-  if (novas.some((m) => pedidoExplicitoDeParar(m.conteudo) || pedidoExplicitoDeParar(m.transcricao))) {
+  if (pararNoLote(novas)) {
     const texto = e.apresentou ? DESPEDIDA : DESPEDIDA_APRESENTANDO;
     const acoes: AcaoDoTurno[] = [{ tipo: 'encerrar', args: { motivo: 'saiu' }, estado: 'pendente' }];
     const { data: turno } = await db.from('assistente_turnos').insert({
@@ -310,7 +324,7 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
      robô de novo, ou mensagem de ausência depois que uma pessoa já falou: silêncio (nunca robô
      conversando com robô). */
   const robo = lerRespostasAutomaticas(msgs);
-  if (robo.novasSaoRobo) {
+  if (!ehRetomada && robo.novasSaoRobo) {
     if (!robo.humanoJaFalou && e.loja_id) {
       /* 23/11/2026: robô não tira a loja da cadência; o próximo passo sai na data de sempre,
          contada da última mensagem nossa (a entrada da mensagem tinha apagado a data). */
@@ -322,6 +336,15 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
         status: 'sem_resposta', respondeu_em: null, proximo_contato_em: proxima?.toISOString() ?? null, atualizada_em: new Date().toISOString(),
         motivo: 'Só a resposta automática da loja respondeu (saudação, menu ou robô).',
       }).eq('id', e.loja_id).in('status', ['conversando', 'em_contato', 'sem_resposta']);
+    }
+    /* A resposta automática que aponta outra pessoa ("estou de férias, fale com o Danilo (16) 9…",
+       "para a Porto Caminhões, wa.me/55…"): o Davi chama esse número também (dono, 02/12/2026). */
+    if (e.modo === 'sozinho') {
+      const fones = celularesNoTexto(novas.map((m) => m.conteudo ?? '').join('\n'), [conversa.telefone]).slice(0, 2);
+      for (const f of fones) {
+        const r = await registrarIndicacao(db, e, conversa, { telefone: f, papel: 'número da resposta automática da loja' });
+        console.log('assistente-responder: indicação do robô', conversaId, r.slice(0, 80));
+      }
     }
     if (robo.humanoJaFalou || robo.recadoJaFoi) {
       await soltar();
@@ -434,7 +457,13 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
     type: 'text',
     text: textoDoEstado({ agora, estado: e, conversa, loja, livres, cfg, semTranscricao, reuniaoFalada, card,
       porta: portaDoHorario(e, false, false), respostasSuas, perguntasFeitas, perguntasDeDorDepoisDeMarcar, leadRespondeuVago,
-      modeloRespondido, podePedirODono: podePedirODono(e) }),
+      modeloRespondido, podePedirODono: podePedirODono(e),
+      retomada: ehRetomada ? {
+        numero: retomada,
+        combinada: !!e.situacao?.retornar_em && new Date(e.situacao.retornar_em).getTime() <= Date.now(),
+        motivo: e.situacao?.retornar_motivo ?? null,
+        desde: ultimaDoLead ? horarioFalado(new Date(ultimaDoLead.created_at)) : 'há tempo',
+      } : null }),
     cache_control: { type: 'ephemeral' },
   });
 
@@ -465,7 +494,7 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
         system: sistema,
         tools: FERRAMENTAS,
         messages: mensagensIA,
-        output_config: { effort: 'medium' },
+        output_config: { effort: 'high' },
       }, { timeoutMs: sobra });
       if (r.usage) usos.push(r.usage);
       if (r.model) modeloUsado = r.model;
@@ -515,7 +544,7 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
                 : agoraPorta.pode ? ' O que faltar da qualificação o especialista vê na reunião.'
                   : faltaAgora[0] === 'dor'
                     ? ` Próxima pergunta da qualificação, a da dor, exatamente assim:\n${PERGUNTA_DA_DOR}`
-                    : ` Próxima pergunta da qualificação: ${PERGUNTA_DA_QUALIFICACAO[faltaAgora[0]]}.`);
+                    : ` Próxima pergunta da qualificação, se ainda fizer sentido depois de responder ao que ele disse: ${PERGUNTA_DA_QUALIFICACAO[faltaAgora[0]]}.`);
           acoes.push({ tipo: 'registrar', args: entrada, estado: 'executada' });
         } else if (ch.name === 'marcar_reuniao') {
           const v = await validarMarcacao(db, cfg, estadoAtual, String(entrada.inicio ?? ''), new Date());
@@ -672,7 +701,15 @@ async function trabalhar(db: any, conversaId: string, token: string, esperar: bo
   if (nadaAFazer) { await soltar(); return 'nada a responder'; }
   if (modo === 'sozinho') {
     const r = await concluirTurno(db, { turnoId: turno.id, conversaId, mensagens: final ?? [], acoes, cfg, status: 'enviado', equipeDesde: inicioTurno });
-    if (r.ok) { await soltar(); return `enviou ${r.enviadas}`; }
+    if (r.ok) {
+      /* O retorno combinado foi cumprido: sai do estado (a régua normal segue daqui). */
+      if (ehRetomada && e.situacao?.retornar_em && new Date(e.situacao.retornar_em).getTime() <= Date.now()) {
+        const atual = await lerEstado(db, conversaId);
+        await salvarEstado(db, conversaId, { situacao: { ...(atual?.situacao ?? e.situacao), retornar_em: null, retornar_motivo: null } });
+      }
+      await soltar();
+      return `${ehRetomada ? `retomada ${retomada}: ` : ''}enviou ${r.enviadas}`;
+    }
     if (r.enviadas === 0 && r.tipo === 'fora_do_horario') {
       /* Passou das 20h enquanto pensava: continua pendente e a rotina das 08h responde. */
       await devolver();
@@ -702,11 +739,11 @@ Deno.serve(async (req) => {
   const segredo = Deno.env.get('WA_INTERNAL_SECRET') ?? '';
   if (!segredo || !segredoConfere(req.headers.get('x-interno') ?? '', segredo)) return json(401, { error: 'não autorizado' });
 
-  const { conversa_id, token, esperar = true } = await req.json().catch(() => ({}));
+  const { conversa_id, token, esperar = true, retomada = 0 } = await req.json().catch(() => ({}));
   if (!conversa_id || !token) return json(400, { error: 'conversa_id e token' });
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const tarefa = trabalhar(db, String(conversa_id), String(token), esperar !== false, chegou)
+  const tarefa = trabalhar(db, String(conversa_id), String(token), esperar !== false, chegou, Number(retomada) || 0)
     .then((r) => console.log('assistente-responder:', conversa_id, r))
     .catch(async (err) => {
       console.error('assistente-responder:', conversa_id, err);

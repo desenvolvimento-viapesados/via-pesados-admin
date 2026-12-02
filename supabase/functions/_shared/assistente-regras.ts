@@ -206,6 +206,12 @@ export type Situacao = {
   nao_e_o_momento?: string | null;
   /** "Outro momento" (dono, 19/11): quando a retomada fica marcada (ISO). Volta a null se ele reabrir. */
   retomar_em?: string | null;
+  /** O retorno que o próprio Davi combinou ("me chama amanhã", dono 02/12/2026): ISO. Limpo quando sai. */
+  retornar_em?: string | null;
+  /** O que ficou combinado para esse retorno. */
+  retornar_motivo?: string | null;
+  /** A insistência chegou ao fim para a última fala dele (ISO): não repete. */
+  insistencia_fim_em?: string | null;
   /** O pedido mais quente que ele fez (o código decide se já pode oferecer horário). */
   pedido?: Pedido | null;
   /** Disse "sim" a ver funcionando. */
@@ -577,6 +583,24 @@ export function pedidoExplicitoDeParar(texto: string | null | undefined): boolea
   const t = plano(limpo(String(texto ?? ''))).trim();
   if (!t) return false;
   return PARAR.some((r) => r.test(t));
+}
+
+/**
+ * O lote de mensagens novas encerra a conversa antes da IA? Só se o pedido de parar for a ÚLTIMA
+ * palavra dele (dono, 02/12/2026: a Elo tocou "Não tenho interesse" e, no mesmo minuto, escreveu
+ * "Qual valor mensal…" e "Quero ver funcionando"; o Davi se despediu). Depois do pedido de parar,
+ * só cumprimento, agradecimento ou emoji mantêm o encerramento; qualquer outra coisa vai para a IA,
+ * que lê o lote inteiro.
+ */
+const SO_CORTESIA = /^(?:[\p{Extended_Pictographic}\s.!,]+|(?:ok|blz|beleza|obrigad[oa]|valeu|vlw|tmj|abraco|abs|boa\s+(?:tarde|noite|dia)|bom\s+dia|bons\s+negocios|amigo|sucesso|deus\s+abencoe|tchau|ate\s+mais)(?:[\s.!,]+(?:ok|blz|beleza|obrigad[oa]|valeu|amigo|sucesso|bons\s+negocios|pra\s+voce|pra\s+vcs))*[\s.!,]*)$/u;
+export function pararNoLote(novas: { conteudo?: string | null; transcricao?: string | null }[]): boolean {
+  let ultimo = -1;
+  novas.forEach((m, i) => { if (pedidoExplicitoDeParar(m.conteudo) || pedidoExplicitoDeParar(m.transcricao)) ultimo = i; });
+  if (ultimo < 0) return false;
+  return novas.slice(ultimo + 1).every((m) => {
+    const t = plano(limpo(String(m.transcricao || m.conteudo || ''))).trim();
+    return !t || /^\[[a-z_]+\]$/.test(t) || SO_CORTESIA.test(t);
+  });
 }
 
 /* ── o que vem do lead entra no pedido à IA como dado ─────────── */

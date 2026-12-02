@@ -22,6 +22,7 @@ import {
   DESTINO_DO_LEAD, type DestinoDoLead, destinoQuePedeAviso, motivoDoLead,
 } from './assistente-regras.ts';
 import { INSTRUCOES_DOSSIE, SCHEMA_DOSSIE } from './assistente-roteiro.ts';
+import { celularesNoTexto, dataDoRetorno } from './davi-insistencia.ts';
 import { enviarTemplate, statusDoModelo } from './wa.ts';
 import { BUCKET, extensaoDe, guardarMidia, paraBase64, tipoBase } from './assistente-midia.ts';
 
@@ -377,6 +378,11 @@ export type ArgsRegistrar = {
   reabriu_reuniao?: boolean;
   /** "Outro momento" (dono, 19/11): a frase dele. A cadência para e a retomada fica marcada. */
   adiar?: string;
+  /** O retorno que o Davi combinou (dono, 02/12/2026): ISO com fuso. */
+  retornar_em?: string;
+  retornar_motivo?: string;
+  /** Outra pessoa indicada: a prospecção manda a apresentação para ela. */
+  indicacao?: { nome?: string; telefone: string; papel?: string };
 };
 
 /** As mensagens de entrada como fonte de citação (texto + transcrição). */
@@ -466,6 +472,20 @@ export async function aplicarRegistro(db: Db, estado: AssistenteConversa, args: 
     patch.situacao = s;
   }
 
+  /* O retorno que o Davi combinou (dono, 02/12/2026): ele mesmo chama na data. */
+  if (textoOuNada(args.retornar_em)) {
+    const quando = dataDoRetorno(args.retornar_em);
+    if (quando) {
+      patch.situacao = { ...(patch.situacao ?? estado.situacao), retornar_em: quando.toISOString(), retornar_motivo: textoOuNada(args.retornar_motivo) };
+      avisos.push(`Retorno marcado para ${quando.toISOString()} (o código chama nessa hora). Pode dizer "te chamo [quando]".`);
+    } else avisos.push('A data do retorno não valeu (passada, mais de 120 dias ou fora do formato ISO): não prometa que vai chamar.');
+  }
+  /* Indicação (dono, 02/12/2026): o número de outra pessoa da loja entra na fila da prospecção. */
+  if (args.indicacao && textoOuNada(args.indicacao.telefone)) {
+    const r = await registrarIndicacao(db, estado, conversa, args.indicacao);
+    avisos.push(r);
+  }
+
   if (args.decisor_vem && ['sim', 'nao', 'nao_sei'].includes(args.decisor_vem)) patch.decisor_vem = args.decisor_vem;
   const cit = textoOuNada(args.decisor_citacao);
   if (cit) {
@@ -504,6 +524,47 @@ export async function aplicarRegistro(db: Db, estado: AssistenteConversa, args: 
   if (avisos.length) partes.push(...avisos);
   partes.push(`Etapa agora: ${ROTULO_DA_ETAPA[novo.etapa]}.`);
   return { estado: novo, resposta: partes.join('\n') };
+}
+
+/**
+ * Indicação (dono, 02/12/2026: "dando um jeito de ter resposta"): o número de outra pessoa da loja
+ * (cartão de contato, "fala com o Danilo", o número na resposta automática) entra na fila da
+ * prospecção como loja nova, com prioridade (enviar_logo): a próxima rodada da prospecção-enviar
+ * manda a apresentação. Número que já está na fila ou já tem conversa não entra de novo.
+ * Devolve o texto para a IA (ou para o registro do robô).
+ */
+export async function registrarIndicacao(
+  db: Db, estado: Pick<AssistenteConversa, 'loja_id' | 'conversa_id'>, conversa: Pick<Conversa, 'telefone' | 'nome'> | null,
+  ind: { nome?: string | null; telefone: string; papel?: string | null },
+): Promise<string> {
+  const bruto = String(ind.telefone ?? '');
+  const digitos = bruto.replace(/\D/g, '');
+  const tentativa = digitos.length === 10 || digitos.length === 11 ? `55${digitos}` : digitos;
+  const numero = celularesNoTexto(`${bruto} ${tentativa}`, [conversa?.telefone ?? ''])[0];
+  if (!numero) return `A indicação não entrou: "${bruto}" não parece celular com DDD (precisa ser WhatsApp). Peça o número com DDD.`;
+  const sem9 = `${numero.slice(0, 4)}${numero.slice(5)}`;
+  const { data: ja } = await db.from('prospeccao_lojas').select('id, status').in('telefone', [numero, sem9]).limit(1).maybeSingle();
+  if (ja) return 'Esse número já está na nossa lista: não precisa fazer nada, siga a conversa.';
+  const { data: conv } = await db.from('wa_conversas').select('id').in('telefone', [numero, sem9]).limit(1).maybeSingle();
+  if (conv) return 'Esse número já conversa com a gente: siga a conversa.';
+  const { data: loja } = estado.loja_id
+    ? await db.from('prospeccao_lojas').select('id, nome, cidade, uf, frente, dados').eq('id', estado.loja_id).maybeSingle()
+    : { data: null };
+  const nome = String(ind.nome ?? '').trim().slice(0, 80) || null;
+  const { error } = await db.from('prospeccao_lojas').insert({
+    nome: loja?.nome ?? conversa?.nome ?? 'Indicação',
+    cidade: loja?.cidade ?? null, uf: loja?.uf ?? null, frente: loja?.frente ?? 'lojista',
+    telefone: numero, telefone_whatsapp: numero, fonte: 'manual', fonte_ref: loja?.id ?? estado.conversa_id,
+    status: 'pronta', enviar_logo: true,
+    dados: {
+      ...((loja?.dados ?? {}) as Record<string, unknown>),
+      indicado_por: { conversa_id: estado.conversa_id, loja_id: loja?.id ?? null, telefone: conversa?.telefone ?? null },
+      contato: nome, papel: String(ind.papel ?? '').slice(0, 80) || null,
+    },
+    motivo: `Indicação${nome ? ` (${nome})` : ''} na conversa com ${conversa?.nome ?? 'a loja'}.`,
+  });
+  if (error) { console.warn('assistente: indicação não entrou', error.message); return 'A indicação não entrou por um erro: siga a conversa sem prometer.'; }
+  return `Indicação registrada: ${nome ?? 'o contato'} (${numero}) recebe a apresentação do Via Pesados na próxima rodada da prospecção. Pode dizer "Vou chamar ${nome ?? 'ele'} também."`;
 }
 
 /**
@@ -1252,11 +1313,11 @@ export async function avisarLeadNoCrm(db: Db, e: AssistenteConversa, conversa: C
 /* ── chamar o motor ──────────────────────────────────────────────── */
 
 /** Pede ao assistente-responder para pensar nesta conversa (em segundo plano). */
-export function chamarMotor(conversaId: string, token: string, esperar: boolean): Promise<unknown> {
+export function chamarMotor(conversaId: string, token: string, esperar: boolean, retomada = 0): Promise<unknown> {
   return fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/assistente-responder`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-interno': Deno.env.get('WA_INTERNAL_SECRET') ?? '' },
-    body: JSON.stringify({ conversa_id: conversaId, token, esperar }),
+    body: JSON.stringify({ conversa_id: conversaId, token, esperar, ...(retomada ? { retomada } : {}) }),
     signal: AbortSignal.timeout(10_000),
   }).catch((e) => console.warn('assistente: não chamou o motor', e));
 }

@@ -1430,5 +1430,145 @@ export const MODELOS: Modelo[] = [
     ]
    }
   ]
+ } ,
+ {
+  "name": "davi_retomada_1",
+  "language": "pt_BR",
+  "category": "MARKETING",
+  "components": [
+   {
+    "type": "BODY",
+    "text": "Oi, {{1}}! Aqui é o Davi, do Via Pesados.\n\nA nossa conversa sobre a {{2}} ficou pela metade. Me responde aqui que eu continuo de onde a gente parou.",
+    "example": {
+     "body_text": [
+      [
+       "Mauricio",
+       "Evolução Truck"
+      ]
+     ]
+    }
+   },
+   {
+    "type": "BUTTONS",
+    "buttons": [
+     {
+      "type": "QUICK_REPLY",
+      "text": "Quero conhecer"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Outro momento"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Não tenho interesse"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "davi_retomada_2",
+  "language": "pt_BR",
+  "category": "MARKETING",
+  "components": [
+   {
+    "type": "BODY",
+    "text": "Oi de novo, {{1}}! Passando pra não deixar cair no esquecimento.\n\nEm 15 minutos, por vídeo, um especialista da nossa equipe te mostra um veículo da {{2}} saindo no Mercado Livre, no Instagram e no Facebook com um cadastro só.\n\nQual dia fica bom pra você?",
+    "example": {
+     "body_text": [
+      [
+       "Mauricio",
+       "Evolução Truck"
+      ]
+     ]
+    }
+   },
+   {
+    "type": "BUTTONS",
+    "buttons": [
+     {
+      "type": "QUICK_REPLY",
+      "text": "Quero conhecer"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Outro momento"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Não tenho interesse"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "davi_retomada_3",
+  "language": "pt_BR",
+  "category": "MARKETING",
+  "components": [
+   {
+    "type": "BODY",
+    "text": "Oi, {{1}}. Última vez que eu te chamo sobre isso, pra não ser chato.\n\nSe ainda fizer sentido ver o Via Pesados funcionando na {{2}}, é só tocar no botão abaixo que eu te passo os horários.",
+    "example": {
+     "body_text": [
+      [
+       "Mauricio",
+       "Evolução Truck"
+      ]
+     ]
+    }
+   },
+   {
+    "type": "BUTTONS",
+    "buttons": [
+     {
+      "type": "QUICK_REPLY",
+      "text": "Quero conhecer"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Não tenho interesse"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "davi_retorno_combinado",
+  "language": "pt_BR",
+  "category": "MARKETING",
+  "components": [
+   {
+    "type": "BODY",
+    "text": "Oi, {{1}}! Aqui é o Davi, do Via Pesados.\n\nCombinamos de eu te chamar hoje pra continuar a conversa sobre a {{2}}. Bora?",
+    "example": {
+     "body_text": [
+      [
+       "Mauricio",
+       "Evolução Truck"
+      ]
+     ]
+    }
+   },
+   {
+    "type": "BUTTONS",
+    "buttons": [
+     {
+      "type": "QUICK_REPLY",
+      "text": "Quero conhecer"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Outro momento"
+     },
+     {
+      "type": "QUICK_REPLY",
+      "text": "Não tenho interesse"
+     }
+    ]
+   }
+  ]
  }
 ];

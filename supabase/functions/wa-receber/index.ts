@@ -5,6 +5,7 @@ import { grafiaDaConversa, variantes } from '../_shared/prospeccao-regras.ts';
 import { aoChegarParaOAssistente } from '../_shared/assistente-entrada.ts';
 import { deBase64, guardarMidia } from '../_shared/assistente-midia.ts';
 import { ehNumeroDeTeste, numerosDoAviso } from '../_shared/assistente-regras.ts';
+import { textoDoCartao } from '../_shared/davi-insistencia.ts';
 
 /** Um dos números que recebem os avisos (o dono)? Leve: o gestor só carrega a IA lá. */
 // deno-lint-ignore no-explicit-any
@@ -143,7 +144,9 @@ function daYCloud(corpo: Record<string, any>): Normalizada | null {
   const conteudo =
     m.text?.body ?? m.image?.caption ?? m.video?.caption ?? m.document?.caption ??
     m.button?.text ?? m.interactive?.buttonReply?.title ?? m.interactive?.listReply?.title ??
-    m.reaction?.emoji ?? null;
+    m.reaction?.emoji ??
+    /* O cartão de contato (dono, 02/12/2026): antes virava só "[contato]" e o número se perdia. */
+    textoDoCartao(m.contacts) ?? null;
   return {
     telefone: soDigitos(m.from),
     // O nome do perfil do WhatsApp — é o que aparece na lista antes de
