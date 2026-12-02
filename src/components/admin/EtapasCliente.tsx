@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Globe, Loader2, Upload } from 'lucide-react';
+import { Check, Copy, Globe, Loader2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import {
@@ -301,8 +301,39 @@ export function CorpoDominio({ client, onDone }: { client: Client; onDone: () =>
     }
   };
 
+  /* A página em que o próprio cliente conecta o domínio (entra no
+     Registro.br pelo pop-up e o robô faz o DNS) existia desde 23/11, mas o
+     painel não mostrava o link dela em lugar nenhum: era preciso montá-lo
+     a partir do link de pagamento. O endereço usa o mesmo código do checkout. */
+  const linkDoCliente = client.checkout_token
+    ? `https://viapesados.com.br/dominio/${client.checkout_token}`
+    : null;
+
   return (
     <div className="space-y-2.5">
+          {linkDoCliente && (
+            <div className="rounded-xl border border-black/[0.1] dark:border-white/[0.1] p-3 space-y-2">
+              <p className="text-[12px] text-foreground/70 leading-snug">
+                Mande este link ao cliente. Ele entra na conta do Registro.br e o domínio se conecta sozinho.
+              </p>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(linkDoCliente)
+                    .then(() => toast.success('Link do domínio copiado'))
+                    .catch(() => toast.error('Não consegui copiar. Selecione o link e copie.'));
+                }}
+                className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-[13px] font-semibold hover:opacity-90 flex items-center justify-center gap-2"
+              >
+                <Copy className="h-4 w-4" />
+                Copiar link do domínio
+              </button>
+              <p className="text-[11px] text-foreground/40 break-all select-all px-1">{linkDoCliente}</p>
+            </div>
+          )}
+          {linkDoCliente && (
+            <p className="text-[11.5px] text-foreground/40 px-1 pt-1">Ou conecte você mesmo:</p>
+          )}
+
           <input className={inputCls} placeholder="ex: cliente.com.br" value={domain} onChange={(e) => setDomain(e.target.value)} />
 
           {/* Registrar vem PRIMEIRO. É o que põe o domínio na Vercel e na
