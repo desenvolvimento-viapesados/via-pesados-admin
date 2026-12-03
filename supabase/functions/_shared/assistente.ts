@@ -77,6 +77,7 @@ export async function lerConfig(db: Db): Promise<AssistenteConfig | null> {
     folga_min_horas: Number(data.folga_min_horas),
     max_reunioes_dia: Number(data.max_reunioes_dia),
     dias_semana: (data.dias_semana ?? []).map(Number),
+    dias_sem_reuniao: (data.dias_sem_reuniao ?? []).map((x: unknown) => String(x).slice(0, 10)),
     telefones_teste: (data.telefones_teste ?? []).map(String),
     preco_mensal: data.preco_mensal == null ? null : Number(data.preco_mensal),
     preco_cheio: data.preco_cheio == null ? null : Number(data.preco_cheio),
@@ -323,6 +324,7 @@ export async function fixarParaOXavier(db: Db, conversaId: string, lojaId: strin
 export const agendaDe = (cfg: AssistenteConfig): Agenda => ({
   dias_semana: cfg.dias_semana, hora_inicio: cfg.hora_inicio, hora_fim: cfg.hora_fim,
   duracao_min: cfg.duracao_min, folga_min_horas: cfg.folga_min_horas, max_reunioes_dia: cfg.max_reunioes_dia,
+  dias_sem_reuniao: cfg.dias_sem_reuniao ?? [],
 });
 
 /** As reuniões do responsável (todas as frentes: a agenda dele é uma só). */

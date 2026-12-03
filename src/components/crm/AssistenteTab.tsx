@@ -63,6 +63,8 @@ type Formulario = {
   responsavel_id: string;
   duracao_min: string;
   dias_semana: number[];
+  dias_sem_reuniao: string[];
+  nova_folga: string;
   hora_inicio: string;
   hora_fim: string;
   folga_min_horas: string;
@@ -81,6 +83,8 @@ const doBanco = (c: AssistenteConfig): Formulario => ({
   responsavel_id: c.responsavel_id ?? '',
   duracao_min: String(c.duracao_min ?? 15),
   dias_semana: [...(c.dias_semana ?? [])].sort(),
+  dias_sem_reuniao: [...(c.dias_sem_reuniao ?? [])].sort(),
+  nova_folga: '',
   hora_inicio: c.hora_inicio,
   hora_fim: c.hora_fim,
   folga_min_horas: String(c.folga_min_horas ?? 2),
@@ -132,6 +136,7 @@ function mudancas(f: Formulario, c: AssistenteConfig): { mudanca: MudancaNaConfi
   if ((f.responsavel_id || null) !== (c.responsavel_id ?? null)) m.responsavel_id = f.responsavel_id || null;
   if (duracao !== c.duracao_min) m.duracao_min = duracao;
   if (JSON.stringify(f.dias_semana) !== JSON.stringify([...c.dias_semana].sort())) m.dias_semana = f.dias_semana;
+  if (JSON.stringify(f.dias_sem_reuniao) !== JSON.stringify([...(c.dias_sem_reuniao ?? [])].sort())) m.dias_sem_reuniao = f.dias_sem_reuniao;
   if (f.hora_inicio !== c.hora_inicio) m.hora_inicio = f.hora_inicio;
   if (f.hora_fim !== c.hora_fim) m.hora_fim = f.hora_fim;
   if (folga !== c.folga_min_horas) m.folga_min_horas = folga;
@@ -255,6 +260,18 @@ function Configuracao({ config }: { config: AssistenteConfig }) {
   const muda = <K extends keyof Formulario>(k: K, v: Formulario[K]) => setF((x) => ({ ...x, [k]: v }));
   const alternarDia = (n: number) =>
     muda('dias_semana', f.dias_semana.includes(n) ? f.dias_semana.filter((d) => d !== n) : [...f.dias_semana, n].sort());
+  const hojeISO = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
+  const folgasFuturas = f.dias_sem_reuniao.filter((d) => d >= hojeISO);
+  const addFolga = (d: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || f.dias_sem_reuniao.includes(d)) return;
+    setF((x) => ({ ...x, nova_folga: '', dias_sem_reuniao: [...x.dias_sem_reuniao.filter((y) => y >= hojeISO), d].sort() }));
+  };
+  const tirarFolga = (d: string) => muda('dias_sem_reuniao', f.dias_sem_reuniao.filter((y) => y !== d && y >= hojeISO));
+  const dataCurta = (d: string) => {
+    const [a, m, dia] = d.split('-').map(Number);
+    const sem = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(Date.UTC(a, m - 1, dia)).getUTCDay()];
+    return `${sem}, ${String(dia).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+  };
 
   const gravar = async () => {
     if (erro) { toast.error(erro); return; }
@@ -352,6 +369,20 @@ function Configuracao({ config }: { config: AssistenteConfig }) {
               <span className="text-[11.5px] text-foreground/45">horas de antecedência</span>
             </div>
           </div>
+        </div>
+        <div className="space-y-1.5">
+          <p className={rotuloCls}>Dias sem reunião</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {folgasFuturas.map((d) => (
+              <button key={d} onClick={() => tirarFolga(d)} title="Tirar este dia"
+                className="h-9 px-3 rounded-xl text-[12px] font-medium border border-primary/40 bg-primary/10 text-foreground tabular-nums hover:bg-primary/20">
+                {dataCurta(d)} <span className="ml-1 text-foreground/45">×</span>
+              </button>
+            ))}
+            <input type="date" min={hojeISO} className={cn(inputCls, 'w-40 tabular-nums')} value={f.nova_folga}
+              onChange={(e) => addFolga(e.target.value)} />
+          </div>
+          <p className="text-[10.5px] text-foreground/35">Nesses dias o Davi não oferece nem aceita reunião. Escolha a data, depois Salvar.</p>
         </div>
         <p className="text-[11px] text-foreground/40 leading-relaxed">
           Ele oferece dois horários por vez, nunca em cima de outra reunião sua na Agenda, e só marca horário que está livre de verdade.

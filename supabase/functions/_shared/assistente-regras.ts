@@ -113,6 +113,8 @@ export type AssistenteConfig = {
   duracao_min: number;
   folga_min_horas: number;
   max_reunioes_dia: number;
+  /** Datas (AAAA-MM-DD) sem reunião nenhuma: folga, viagem, feriado. */
+  dias_sem_reuniao?: string[] | null;
   modo_prospeccao: Modo;
   responsavel_id: string | null;
   pausado_motivo: string | null;
@@ -1195,7 +1197,7 @@ export function filaDasPendentes<T extends Pendente>(lista: T[], agora = new Dat
 /* ── agenda ───────────────────────────────────────────────────── */
 
 export type Agenda = Pick<AssistenteConfig,
-  'dias_semana' | 'hora_inicio' | 'hora_fim' | 'duracao_min' | 'folga_min_horas' | 'max_reunioes_dia'>;
+  'dias_semana' | 'hora_inicio' | 'hora_fim' | 'duracao_min' | 'folga_min_horas' | 'max_reunioes_dia' | 'dias_sem_reuniao'>;
 
 export type ReuniaoMarcada = {
   id?: string | null;
@@ -1238,6 +1240,8 @@ function motivoDeRecusa(inicio: Date, agora: Date, agenda: Agenda, reunioes: Reu
   const dias = (agenda.dias_semana ?? []).map((n) => (Number(n) === 0 ? 7 : Number(n)));
   if (!dias.includes(diaDaSemanaSP(inicio))) return 'dia sem reunião';
   const b = emSP(inicio);
+  const iso = `${b.getUTCFullYear()}-${String(b.getUTCMonth() + 1).padStart(2, '0')}-${String(b.getUTCDate()).padStart(2, '0')}`;
+  if ((agenda.dias_sem_reuniao ?? []).some((x) => String(x).slice(0, 10) === iso)) return 'dia sem reunião';
   const ini = b.getUTCHours() * 60 + b.getUTCMinutes();
   const dur = Math.max(1, Number(agenda.duracao_min) || 15);
   if (ini < minutosDoDia(agenda.hora_inicio) || ini + dur > minutosDoDia(agenda.hora_fim)) return 'fora do expediente';

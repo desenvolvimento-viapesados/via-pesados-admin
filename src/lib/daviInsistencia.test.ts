@@ -142,3 +142,19 @@ describe('o roteiro novo', () => {
     expect(INSTRUCOES).not.toMatch(/vou pedir pra alguém da nossa equipe te chamar \[no momento que ele disse\]/);
   });
 });
+
+import { horarioLivre, horariosLivres } from '../../supabase/functions/_shared/assistente-regras';
+
+describe('dias sem reunião (dono, 03/12/2026: "o davi não pode marcar reuniões amanhã")', () => {
+  const agenda = { dias_semana: [1, 2, 3, 4, 5], hora_inicio: '09:00', hora_fim: '18:00', duracao_min: 15, folga_min_horas: 2, max_reunioes_dia: 6, dias_sem_reuniao: ['2026-12-04'] };
+  const agora = bsb('2026-12-03T15:00:00');
+  it('não aceita nem oferece horário no dia bloqueado', () => {
+    expect(horarioLivre(bsb('2026-12-04T10:00:00'), agora, agenda, [])).toBe(false);
+    expect(horarioLivre(bsb('2026-12-07T10:00:00'), agora, agenda, [])).toBe(true);
+    const oferecidos = horariosLivres(agora, agenda, [], 4).map((d) => d.getTime());
+    const ini = bsb('2026-12-04T00:00:00').getTime(), fim = bsb('2026-12-05T00:00:00').getTime();
+    expect(oferecidos.some((t) => t >= ini && t < fim)).toBe(false);
+    expect(oferecidos[0]).toBe(bsb('2026-12-03T17:00:00').getTime());
+    expect(oferecidos[1]).toBe(bsb('2026-12-07T09:00:00').getTime());
+  });
+});

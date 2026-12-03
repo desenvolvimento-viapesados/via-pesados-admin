@@ -77,6 +77,7 @@ function configDaLinha(r: Record<string, unknown>): AssistenteConfig {
     ...c,
     teto_usd_dia: num(c.teto_usd_dia),
     dias_semana: lista<number>(c.dias_semana).map(Number),
+    dias_sem_reuniao: lista<string>(c.dias_sem_reuniao).map((x) => String(x).slice(0, 10)).sort(),
     hora_inicio: String(c.hora_inicio ?? '09:00').slice(0, 5),
     hora_fim: String(c.hora_fim ?? '18:00').slice(0, 5),
     telefones_teste: lista<string>(c.telefones_teste).map(String),
@@ -125,7 +126,7 @@ export const useAssistenteConfig = () =>
   });
 
 export type MudancaNaConfig = Partial<Pick<AssistenteConfig,
-  'ligado' | 'link_reuniao' | 'dias_semana' | 'hora_inicio' | 'hora_fim' | 'duracao_min'
+  'ligado' | 'link_reuniao' | 'dias_semana' | 'dias_sem_reuniao' | 'hora_inicio' | 'hora_fim' | 'duracao_min'
   | 'folga_min_horas' | 'max_reunioes_dia' | 'modo_prospeccao' | 'responsavel_id' | 'teto_usd_dia' | 'telefones_teste' | 'preco_mensal'
   | 'preco_cheio' | 'oferta_ate' | 'aviso_whatsapp'>>;
 
