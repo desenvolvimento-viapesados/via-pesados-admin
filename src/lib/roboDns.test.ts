@@ -71,3 +71,25 @@ describe('Cloudflare com proxy (MF Caminhões, 26/11/2026)', () => {
     expect(telaConfere('A x.com.br 216.198.79.1 DNS only', plano).ok).toBe(true);
   });
 });
+
+import { precisaRefazerCertificado } from '../../supabase/functions/_shared/robo-regras';
+
+describe('cadeado travado (RD, 07/12/2026)', () => {
+  const agora = Date.UTC(2026, 11, 7, 17, 0);
+  const base = { verificado: true, malConfigurado: false, httpsOk: false, agora };
+  it('refaz quando a Vercel aceita, o DNS está certo e o cadeado não sai há mais de 10 min', () => {
+    expect(precisaRefazerCertificado({ ...base, criadoEm: agora - 3 * 24 * 3600e3 })).toBe(true);
+    expect(precisaRefazerCertificado({ ...base, criadoEm: agora - 11 * 60e3 })).toBe(true);
+  });
+  it('espera os primeiros 10 minutos (o normal é sair em 1 a 5)', () => {
+    expect(precisaRefazerCertificado({ ...base, criadoEm: agora - 4 * 60e3 })).toBe(false);
+  });
+  it('não mexe se o https já funciona, se o DNS está errado ou se o domínio não é nosso', () => {
+    const velho = agora - 3600e3;
+    expect(precisaRefazerCertificado({ ...base, criadoEm: velho, httpsOk: true })).toBe(false);
+    expect(precisaRefazerCertificado({ ...base, criadoEm: velho, malConfigurado: true })).toBe(false);
+    expect(precisaRefazerCertificado({ ...base, criadoEm: velho, malConfigurado: null })).toBe(false);
+    expect(precisaRefazerCertificado({ ...base, criadoEm: velho, verificado: false })).toBe(false);
+    expect(precisaRefazerCertificado({ ...base, criadoEm: null })).toBe(false);
+  });
+});

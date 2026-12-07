@@ -64,3 +64,23 @@ export function ehIpCloudflare(ip: string): boolean {
 }
 /** Valor de "apagar" quando o registro está atrás do proxy: o robô apaga pelo NOME, qualquer valor. */
 export const QUALQUER_VALOR = '(qualquer valor: está atrás do proxy da Cloudflare)';
+
+/**
+ * Cadeado travado (aprendido com a RD em 07/12/2026): a Vercel recebeu o
+ * domínio ANTES do DNS ficar certo, marcou `verified`, e nunca mais tentou
+ * emitir o certificado. O site respondia em http e a página do cliente ficava
+ * em "Ligando o cadeado" para sempre. O `verify` não destrava; tirar e pôr o
+ * domínio de volta no projeto destrava em ~1 minuto.
+ *
+ * Refaz só quando: a Vercel diz que é nosso e que o DNS está certo, o
+ * https ainda falha, e o domínio está no projeto há mais de 10 minutos (o
+ * normal é sair em 1 a 5). Refazer zera a idade, então nunca roda em
+ * sequência: no máximo uma vez a cada 10 minutos.
+ */
+export const ESPERA_DO_CADEADO_MS = 10 * 60 * 1000;
+export function precisaRefazerCertificado(p: {
+  verificado: boolean; malConfigurado: boolean | null; httpsOk: boolean; criadoEm: number | null; agora: number;
+}): boolean {
+  if (p.httpsOk || !p.verificado || p.malConfigurado !== false || !p.criadoEm) return false;
+  return p.agora - p.criadoEm > ESPERA_DO_CADEADO_MS;
+}

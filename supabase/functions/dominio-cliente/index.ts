@@ -1,4 +1,4 @@
-import { ehIpCloudflare, QUALQUER_VALOR } from '../_shared/robo-regras.ts';
+import { ehIpCloudflare, QUALQUER_VALOR, precisaRefazerCertificado } from '../_shared/robo-regras.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 /**
@@ -148,6 +148,33 @@ async function adicionarNaVercel(v: NonNullable<Awaited<ReturnType<typeof vercel
   return r.ok || r.status === 409 || d?.error?.code === 'domain_already_in_use';
 }
 
+/* Cadeado travado: se a Vercel aceita o domínio, o DNS está certo e o
+   https não sai há mais de 10 minutos, tira e põe o domínio de volta no
+   projeto, o que faz a Vercel pedir o certificado de novo. Ver a regra em
+   precisaRefazerCertificado (robo-regras.ts). Devolve os nomes refeitos. */
+async function destravarCadeado(v: NonNullable<Awaited<ReturnType<typeof vercel>>>, d: string) {
+  const refeitos: string[] = [];
+  for (const nome of [d, `www.${d}`]) {
+    try {
+      const httpsOk = await fetch(`https://${nome}`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(8000) })
+        .then(() => true).catch(() => false);
+      if (httpsOk) continue;
+      const dom = await (await fetch(`${API}/v9/projects/${v.projeto}/domains/${encodeURIComponent(nome)}${v.q}`, { headers: v.h })).json();
+      const cfg = await (await fetch(`${API}/v6/domains/${encodeURIComponent(nome)}/config${v.q}`, { headers: v.h })).json();
+      if (!precisaRefazerCertificado({
+        verificado: dom?.verified === true, malConfigurado: cfg?.misconfigured ?? null,
+        httpsOk, criadoEm: Number(dom?.createdAt) || null, agora: Date.now(),
+      })) continue;
+      const del = await fetch(`${API}/v9/projects/${v.projeto}/domains/${encodeURIComponent(nome)}${v.q}`, { method: 'DELETE', headers: v.h });
+      if (!del.ok) { console.error('destravarCadeado: não tirou', nome, del.status); continue; }
+      if (await adicionarNaVercel(v, nome)) refeitos.push(nome);
+      else console.error('destravarCadeado: não repôs', nome);
+    } catch (e) { console.error('destravarCadeado:', nome, e); }
+  }
+  if (refeitos.length) console.log('destravarCadeado: refeito', refeitos.join(', '));
+  return refeitos;
+}
+
 /* A Vercel só marca `verified` quando o domínio é nosso NESTE projeto: domínio
    que já está em outra conta da Vercel pede TXT de posse e fica `false`.
    É a prova que faltava antes de gravar o domínio na loja (auditoria 27/11). */
@@ -287,6 +314,7 @@ Deno.serve(async (req) => {
           if (codigo === 'falta_vercel') await adicionarNaVercel(v, nome);
           await fetch(`${API}/v9/projects/${v.projeto}/domains/${nome}/verify${v.q}`, { method: 'POST', headers: v.h }).catch(() => null);
         }
+        if (codigo === 'certificado') await destravarCadeado(v, d);
       }
 
       if (codigo === 'pronto' && v && !(await verificadoNaVercel(v, d))) {
