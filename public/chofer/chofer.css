@@ -39,16 +39,16 @@ h1 .c, h2 .c { color: #a3a0a8; }
 .marca-chofer span { display: block; font-size: .72rem; color: var(--cinza); font-weight: 500; }
 
 /* ---------- botão do WhatsApp ---------- */
-.btn-zap { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--zap); color: #fff; font-weight: 800; border-radius: 999px; letter-spacing: -.01em; transition: transform .2s, box-shadow .2s, background .2s; box-shadow: 0 10px 28px -10px rgba(37,211,102,.7); }
-.btn-zap:hover { transform: translateY(-2px); background: #1fc15c; }
+.btn-zap { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--laranja); color: #fff; font-weight: 800; border-radius: 999px; letter-spacing: -.01em; transition: transform .2s, box-shadow .2s, background .2s; box-shadow: 0 10px 28px -10px rgba(255,110,0,.7); }
+.btn-zap:hover { transform: translateY(-2px); background: #f06600; }
 .btn-zap.mini { padding: 10px 18px; font-size: .9rem; box-shadow: none; }
 .btn-zap.gigante { padding: 20px 34px; font-size: 1.15rem; }
 .btn-zap.gigante svg.ic { width: 1.5em; height: 1.5em; }
 .pulso { animation: pulso 2.4s infinite; }
-@keyframes pulso { 0%, 100% { box-shadow: 0 10px 28px -10px rgba(37,211,102,.7), 0 0 0 0 rgba(37,211,102,.45); } 60% { box-shadow: 0 10px 28px -10px rgba(37,211,102,.7), 0 0 0 16px rgba(37,211,102,0); } }
+@keyframes pulso { 0%, 100% { box-shadow: 0 10px 28px -10px rgba(255,110,0,.7), 0 0 0 0 rgba(255,110,0,.45); } 60% { box-shadow: 0 10px 28px -10px rgba(255,110,0,.7), 0 0 0 16px rgba(255,110,0,0); } }
 .selos { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: .86rem; color: var(--cinza); font-weight: 500; }
 .selos span { display: inline-flex; align-items: center; gap: 6px; }
-.selos span::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--zap) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat; }
+.selos span::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--laranja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat; }
 
 /* ---------- herói ---------- */
 .heroi { padding: 64px 0 40px; background: radial-gradient(60% 70% at 85% 30%, rgba(255,110,0,.09), transparent 70%); }
@@ -279,3 +279,35 @@ footer { padding: 34px 0 110px; text-align: center; font-size: .82rem; color: va
   .folhas-4 { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .rev { opacity: 1; transform: none; transition: none; } .pulso, .vsl .aviso > div { animation: none; } }
+
+/* ---------- assinatura (/chofer/assinar) ---------- */
+.pg-assinar footer { padding-bottom: 40px; }
+.seguro { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--cinza); }
+.assinar { padding: 56px 0 40px; }
+.assinar .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.resumo h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+.valor-linha { display: flex; align-items: baseline; gap: 10px; margin-top: 26px; }
+.valor-linha .num { font-size: clamp(3rem, 6vw, 4rem); font-weight: 900; letter-spacing: -.05em; line-height: 1; }
+.valor-linha .num sup { font-size: 1.2rem; font-weight: 700; vertical-align: top; position: relative; top: .45em; margin-right: 4px; letter-spacing: 0; }
+.valor-linha .por { font-size: 1.1rem; font-weight: 600; color: var(--cinza); }
+.garantia-curta { margin-top: 28px; padding: 16px 18px; border-radius: 14px; background: var(--cinza-fundo); font-size: .98rem; color: #2a282d; }
+.caixa { background: #fff; border: 1px solid var(--linha); border-radius: 24px; padding: 34px; box-shadow: 0 30px 70px -40px rgba(0,0,0,.35); }
+.caixa form { display: grid; gap: 20px; }
+.caixa label { display: grid; gap: 8px; font-size: .95rem; font-weight: 700; }
+.caixa input { font: inherit; font-weight: 500; font-size: 1.12rem; padding: 16px 18px; border-radius: 14px; border: 1.5px solid #d9d6d0; background: #fff; color: var(--tinta); outline: none; transition: border-color .2s, box-shadow .2s; }
+.caixa input:focus { border-color: var(--laranja); box-shadow: 0 0 0 4px rgba(255,110,0,.14); }
+.caixa small { font-size: .84rem; font-weight: 500; color: var(--cinza); }
+.caixa .escondido { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.caixa .erro { font-size: .95rem; font-weight: 600; color: #c0261b; background: #fdecea; padding: 12px 14px; border-radius: 12px; }
+.btn-pagar { font: inherit; font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; padding: 20px; border: 0; border-radius: 999px; background: var(--laranja); color: #fff; cursor: pointer; box-shadow: 0 14px 32px -12px rgba(255,110,0,.75); transition: transform .2s, background .2s; }
+.btn-pagar:hover { transform: translateY(-2px); background: #f06600; }
+.btn-pagar:disabled { cursor: wait; opacity: .75; transform: none; }
+.caixa .nota { font-size: .86rem; color: var(--cinza); text-align: center; }
+.pronto h2 { font-size: 1.8rem; }
+.pronto p { margin-top: 12px; color: var(--cinza); font-size: 1.05rem; }
+@media (max-width: 900px) {
+  .assinar { padding: 30px 0 20px; }
+  .assinar .grade { grid-template-columns: 1fr; gap: 30px; }
+  .resumo .lista { display: none; }
+  .caixa { padding: 24px 20px; border-radius: 20px; }
+}

@@ -1,17 +1,15 @@
 /*
  * Chofer: o vídeo de vendas e os botões das duas páginas (/chofer e /chofer/video).
  *
- * WHATSAPP é o número para onde TODOS os botões "Quero o Chofer" mandam. Trocar aqui vale
- * para as duas páginas. Por enquanto é o WhatsApp de vendas, até o número do Chofer existir.
+ * Todos os botões "Quero o Chofer" (data-zap) levam à página de assinatura, /chofer/assinar,
+ * onde a pessoa paga a mensalidade. Os parâmetros do anúncio (utm, fbclid) vão junto.
  */
 (function () {
-  var WHATSAPP = '5533988144005';
-  var MENSAGEM = 'Quero o Chofer';
+  var ASSINAR = '/chofer/assinar';
 
-  // Botões: todo link com data-zap vira o link do WhatsApp (o medicao.js conta o clique como Contato).
   document.querySelectorAll('a[data-zap]').forEach(function (a) {
-    a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(MENSAGEM);
-    a.target = '_blank'; a.rel = 'noopener';
+    a.href = ASSINAR + location.search;
+    a.addEventListener('click', function () { avisa('Chofer_quero', { cta: a.getAttribute('data-cta') || '' }); });
   });
 
   function avisa(nome, dados) { try { if (window.fbq) fbq('trackCustom', nome, dados || {}); } catch (e) {} }

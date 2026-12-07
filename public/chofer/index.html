@@ -13,7 +13,7 @@
 <link rel="icon" href="/chofer/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/chofer/chofer.css?v=7">
+<link rel="stylesheet" href="/chofer/chofer.css?v=8">
 <script src="/conheca/medicao.js?v=5" defer></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
 
 <header class="topo"><div class="wrap">
   <a class="marca-chofer" href="#inicio"><img src="/chofer/img/logo.png" alt=""><div><b>Chofer</b><span>do Via Pesados</span></div></a>
-  <a class="btn-zap mini" data-zap data-cta="topo" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#zap"/></svg><span>Quero o Chofer</span></a>
+  <a class="btn-zap mini" data-zap data-cta="topo" href="/chofer/assinar"><span>Quero o Chofer</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 </div></header>
 
 <section class="heroi" id="inicio"><div class="wrap">
@@ -30,7 +30,7 @@
     <h1 class="rev d1"><span class="c">Saiba quanto sobra.</span><br>Antes de <span class="lar">fechar o frete</span>.</h1>
     <p class="voz-selo rev d1"><span class="mic"></span>Entende áudio. Responde em áudio.</p>
     <p class="sub rev d2">Fala com ele no WhatsApp <strong>por áudio, igual fala com um parceiro</strong>. Ele entende, faz a conta inteira do frete e te responde com a voz dele.</p>
-    <div class="acao rev d3"><a class="btn-zap gigante pulso" data-zap data-cta="heroi" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#zap"/></svg><span>Quero o Chofer</span></a>
+    <div class="acao rev d3"><a class="btn-zap gigante pulso" data-zap data-cta="heroi" href="/chofer/assinar"><span>Quero o Chofer</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <div class="selos"><span>R$ 49,90 por mês</span><span>Garantia de 7 dias</span><span>Sem baixar aplicativo</span></div>
     </div>
   </div>
@@ -188,7 +188,7 @@ Gasto total: R$ 6.035
   <div class="valor rev d2">
     <div class="nome"><img src="/chofer/img/logo.png" alt="">Chofer</div>
     <div class="num"><sup>R$</sup>49,90<small> /mês</small></div>
-    <p class="d">Tudo no teu WhatsApp. Pago no Pix.</p>
+    <p class="d">Tudo no teu WhatsApp. Paga no Pix, no cartão ou no boleto.</p>
     <ul class="lista">
       <li><span>Conta de <b>todo frete</b> que você mandar</span></li>
       <li><span><b>Entende áudio e responde em áudio</b>, igual um parceiro</span></li>
@@ -197,7 +197,7 @@ Gasto total: R$ 6.035
       <li><span>Fechamento do mês e <b>custo do teu km</b></span></li>
       <li><span>Manutenção e documentos, <b>com aviso</b></span></li>
     </ul>
-    <a class="btn-zap gigante" data-zap data-cta="preco" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#zap"/></svg><span>Quero o Chofer</span></a>
+    <a class="btn-zap gigante" data-zap data-cta="preco" href="/chofer/assinar"><span>Quero o Chofer</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
 </div></section>
 
@@ -215,7 +215,7 @@ Gasto total: R$ 6.035
     <details class="pergunta rev"><summary>Serve pro meu caminhão?</summary><p>Serve pra qualquer caminhão. No começo ele pergunta o modelo, os eixos, quanto faz por litro e a parcela, e faz a conta com os teus números.</p></details>
     <details class="pergunta rev"><summary>Posso mandar áudio?</summary><p>Pode e deve. Ele entende áudio do jeito que você fala, e te responde por áudio também, com a voz dele. Os números vêm escritos e no PDF, pra você conferir.</p></details>
     <details class="pergunta rev"><summary>De onde vem o preço do diesel?</summary><p>Do cupom que você mandou por último ou da pesquisa semanal da ANP na tua região. Se você disser o preço, ele usa o teu.</p></details>
-    <details class="pergunta rev"><summary>Como eu pago?</summary><p>No Pix. São R$ 49,90 por mês.</p></details>
+    <details class="pergunta rev"><summary>Como eu pago?</summary><p>No Pix, no cartão ou no boleto. São R$ 49,90 por mês, e você cancela quando quiser.</p></details>
     <details class="pergunta rev"><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. Não valeu a pena, a gente devolve o teu dinheiro.</p></details>
   </div>
 </div></section>
@@ -223,15 +223,14 @@ Gasto total: R$ 6.035
 <section class="cta-final"><div class="wrap">
   <img class="rev" src="/chofer/img/logo.png" alt="Chofer">
   <h2 class="rev d1">Fecha o próximo frete sabendo quanto sobra.</h2>
-  <p class="rev d2">Chama o Chofer no WhatsApp e manda o primeiro frete hoje.</p>
-  <div class="rev d3"><a class="btn-zap gigante pulso" data-zap data-cta="final" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#zap"/></svg><span>Quero o Chofer</span></a>
+  <p class="rev d2">Assina agora e manda o primeiro frete hoje.</p>
+  <div class="rev d3"><a class="btn-zap gigante pulso" data-zap data-cta="final" href="/chofer/assinar"><span>Quero o Chofer</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <div class="selos"><span>R$ 49,90 por mês</span><span>Garantia de 7 dias</span><span>Sem baixar aplicativo</span></div>
   </div>
 </div></section>
 
 <footer><div class="wrap">Chofer é um produto do Via Pesados · Via Pesados e Sistemas Ltda · CNPJ 68.835.124/0001-20</div></footer>
-<a class="zap-flutuante" data-zap data-cta="flutuante" href="#" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24"><use href="#zap"/></svg></a>
 
-<script src="/chofer/chofer.js?v=5"></script>
+<script src="/chofer/chofer.js?v=6"></script>
 </body>
 </html>

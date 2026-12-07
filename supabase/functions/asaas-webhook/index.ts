@@ -191,6 +191,27 @@ Deno.serve(async (req) => {
     }
     const clientId = cliente?.id ?? null;
     if (!clientId) {
+      /* Assinatura do Chofer (o produto do caminhoneiro autônomo, chofer-assinar): fica em
+         chofer_assinaturas, não em clients/payments. Marcada por externalReference `chofer:<id>`. */
+      if (ref.startsWith('chofer:') || p.customer) {
+        const choferId = ref.startsWith('chofer:') ? ref.slice(7) : null;
+        const busca = db.from('chofer_assinaturas').select('id, status');
+        const { data: ch } = choferId && /^[0-9a-f-]{36}$/i.test(choferId)
+          ? await busca.eq('id', choferId).maybeSingle()
+          : await busca.eq('asaas_customer_id', p.customer).maybeSingle();
+        if (ch) {
+          const novo = status === 'pendente' ? 'aguardando' : status;
+          /* Cobrança nova do mês seguinte (pendente) não desfaz o "pago" de quem está em dia. */
+          const muda = !(novo === 'aguardando' && ch.status === 'pago');
+          if (muda) {
+            await db.from('chofer_assinaturas').update({
+              status: novo, atualizado_em: new Date().toISOString(),
+              ...(novo === 'pago' ? { pago_em: p.confirmedDate || p.paymentDate || new Date().toISOString() } : {}),
+            }).eq('id', ch.id);
+          }
+          return json(200, { ok: true, chofer: ch.id, status: muda ? novo : ch.status });
+        }
+      }
       // 200 de propósito: cobrança de fora do sistema não é erro nosso, e
       // devolver 4xx faria o Asaas reenviar para sempre.
       return json(200, { ok: true, ignorado: 'cobrança sem cliente correspondente', asaas_payment_id: p.id });
