@@ -130,6 +130,37 @@ h1 .c, h2 .c { color: #a3a0a8; }
 .cupom hr { border: 0; border-top: 1px dashed #999; margin: 5px 0; }
 .foto-msg time { padding-right: 4px; }
 
+/* ---------- voz ---------- */
+.voz-selo { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 9px 16px 9px 10px; border-radius: 999px; background: #fff3e8; color: #c24f00; font-weight: 800; font-size: 1rem; }
+.voz-selo .mic { width: 28px; height: 28px; border-radius: 50%; background: var(--laranja) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z'/%3E%3C/svg%3E") center/16px no-repeat; }
+.heroi .voz-selo + .sub { margin-top: 16px; }
+.dialogo { max-width: 680px; margin: 0 auto; display: grid; gap: 16px; }
+.player { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'quem quem quem' 'tocar onda tempo'; align-items: center; gap: 12px 14px; padding: 18px 20px; border-radius: 22px; border: 0; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -24px rgba(0,0,0,.35); width: 88%; }
+.player.eu { background: #d9fdd3; justify-self: end; border-top-right-radius: 6px; }
+.player.ele { background: #fff; justify-self: start; border-top-left-radius: 6px; border: 1px solid var(--linha); }
+.player .quem { grid-area: quem; display: flex; align-items: center; gap: 10px; }
+.player .quem .foto { width: 36px; height: 36px; border-radius: 50%; background: #cfd8dc center/cover; flex: none; }
+.player .quem .foto.motorista { background: #8aa0ac url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23dfe5e7'%3E%3Ccircle cx='12' cy='9' r='4.2'/%3E%3Cpath d='M3.5 21c1.2-4.2 4.6-6.2 8.5-6.2s7.3 2 8.5 6.2z'/%3E%3C/svg%3E") center bottom/80% no-repeat; }
+.player .quem b { display: block; font-size: 1rem; line-height: 1.2; }
+.player .quem small { display: block; font-size: .82rem; color: var(--cinza); }
+.player .tocar { grid-area: tocar; width: 54px; height: 54px; border-radius: 50%; background: var(--laranja); display: grid; place-items: center; box-shadow: 0 8px 20px -8px rgba(255,110,0,.8); transition: transform .15s; }
+.player.eu .tocar { background: var(--zap-escuro); box-shadow: 0 8px 20px -8px rgba(18,140,74,.8); }
+.player:hover .tocar { transform: scale(1.06); }
+.player .tocar i { width: 0; height: 0; border-left: 17px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+.player.tocando .tocar i, .b.audio.tocando .play { width: 14px; height: 16px; border: 0; margin: 0; background: linear-gradient(90deg, #fff 0 35%, transparent 35% 65%, #fff 65%); }
+.b.audio.tocando .play { background: linear-gradient(90deg, #54656f 0 35%, transparent 35% 65%, #54656f 65%); width: 11px; height: 14px; margin: 0 3px 0 5px; }
+.player .onda { grid-area: onda; height: 40px; display: flex; align-items: center; gap: 3px; }
+.player .onda i { flex: 1; border-radius: 2px; background: #b7c0c4; min-height: 4px; transition: background .1s; }
+.player.eu .onda i { background: #9fb59b; }
+.player .onda i.v, .b.audio .onda i.v { background: var(--laranja); }
+.player.eu .onda i.v, .b.eu.audio .onda i.v { background: var(--zap-escuro); }
+.player .tempo { grid-area: tempo; font-size: .9rem; font-weight: 600; color: var(--cinza); font-variant-numeric: tabular-nums; }
+.b.audio.toca { cursor: pointer; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; }
+.tres > div { padding: 24px; border-radius: 20px; background: var(--cinza-fundo); }
+.tres b { display: block; font-size: 1.08rem; margin-bottom: 6px; }
+.tres span { color: var(--cinza); font-size: .96rem; }
+
 /* ---------- PDFs ---------- */
 .folha { border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 24px 50px -26px rgba(20,16,10,.4), 0 0 0 1px rgba(0,0,0,.07); }
 .folhas-4 { display: grid; grid-template-columns: 2.1fr 1fr; gap: 20px; align-items: start; }
@@ -232,6 +263,9 @@ footer { padding: 34px 0 110px; text-align: center; font-size: .82rem; color: va
   .secao { padding: 72px 0; }
   .secao .topo-sec { margin-bottom: 36px; }
   .vitrine { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .tres { grid-template-columns: 1fr; margin-top: 40px; }
+  .voz-selo { font-size: .86rem; gap: 8px; padding-right: 14px; }
+  .player { width: 100%; padding: 16px; }
   .folhas-4 { grid-template-columns: 1fr 1fr; gap: 14px; }
   .folhas-4 .folha:first-child { grid-column: 1 / -1; grid-row: auto; }
   .btn-zap.gigante { width: 100%; padding: 19px 22px; }

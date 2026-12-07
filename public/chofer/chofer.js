@@ -61,6 +61,37 @@
     o.innerHTML = h;
   });
 
+  // Os áudios de verdade: o motorista pergunta e o Chofer responde. Tocar o do motorista
+  // emenda a resposta do Chofer, como numa conversa.
+  var som = new Audio(), atual = null;
+  function barras(el, k) {
+    var bs = el.querySelectorAll('.onda i'), n = Math.round(bs.length * k);
+    bs.forEach(function (b, i) { b.classList.toggle('v', i < n); });
+  }
+  function parar() {
+    if (!atual) return;
+    atual.classList.remove('tocando'); barras(atual, 0); atual = null; som.pause();
+  }
+  function tocar(el) {
+    var era = atual === el; parar(); if (era) return;
+    document.querySelectorAll('video').forEach(function (v) { if (!v.muted) v.pause(); });
+    atual = el; el.classList.add('tocando'); som.src = el.dataset.audio; som.currentTime = 0;
+    var p = som.play(); if (p && p.catch) p.catch(parar);
+    avisa('Audio_ouviu', { qual: el.dataset.audio.split('/').pop() });
+  }
+  som.addEventListener('timeupdate', function () { if (atual && som.duration) barras(atual, som.currentTime / som.duration); });
+  som.addEventListener('ended', function () {
+    var el = atual; parar();
+    if (el && el.classList.contains('eu')) {
+      var irmaos = Array.prototype.slice.call(el.parentNode.querySelectorAll('[data-audio]'));
+      var prox = irmaos[irmaos.indexOf(el) + 1];
+      if (prox) setTimeout(function () { tocar(prox); }, 450);
+    }
+  });
+  document.querySelectorAll('[data-audio]').forEach(function (el) {
+    el.addEventListener('click', function () { tocar(el); });
+  });
+
   // A conversa de exemplo rola sozinha até a última mensagem quando aparece na tela.
   if ('IntersectionObserver' in window) {
     var ioChat = new IntersectionObserver(function (es) {

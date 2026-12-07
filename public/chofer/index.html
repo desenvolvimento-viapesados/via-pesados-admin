@@ -13,7 +13,7 @@
 <link rel="icon" href="/chofer/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/chofer/chofer.css?v=6">
+<link rel="stylesheet" href="/chofer/chofer.css?v=7">
 <script src="/conheca/medicao.js?v=5" defer></script>
 </head>
 <body>
@@ -28,12 +28,13 @@
   <div>
     <p class="olho rev">Pro caminhoneiro autônomo</p>
     <h1 class="rev d1"><span class="c">Saiba quanto sobra.</span><br>Antes de <span class="lar">fechar o frete</span>.</h1>
-    <p class="sub rev d2">Manda o frete por áudio no WhatsApp. O Chofer faz <strong>a conta inteira</strong> com os números do teu caminhão e te responde na hora.</p>
+    <p class="voz-selo rev d1"><span class="mic"></span>Entende áudio. Responde em áudio.</p>
+    <p class="sub rev d2">Fala com ele no WhatsApp <strong>por áudio, igual fala com um parceiro</strong>. Ele entende, faz a conta inteira do frete e te responde com a voz dele.</p>
     <div class="acao rev d3"><a class="btn-zap gigante pulso" data-zap data-cta="heroi" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#zap"/></svg><span>Quero o Chofer</span></a>
       <div class="selos"><span>R$ 49,90 por mês</span><span>Garantia de 7 dias</span><span>Sem baixar aplicativo</span></div>
     </div>
   </div>
-  <div class="cel rev d2"><div class="tela"><div class="zap-status"><span>10:41</span><span>●●● 5G ▮</span></div><div class="zap-topo"><span class="volta">‹</span><img src="/chofer/img/logo.png" alt=""><div><b>Chofer</b><small>online</small></div></div><div class="zap-chat"><span class="dia">Hoje</span><div class="b eu audio"><div class="linha"><span class="foto motorista"></span><span class="play"></span><span class="onda" data-n="34"></span></div><div class="info"><span>0:08</span><time>10:41</time></div><div class="transc">Chofer, me ofereceram 11.800 pra levar granel de Rio Verde pra Santos. Compensa?</div></div><div class="b ele audio"><div class="linha"><span class="foto " style="background-image:url(/chofer/img/logo.png)"></span><span class="play"></span><span class="onda" data-n="34"></span></div><div class="info"><span>0:12</span><time>10:41</time></div><div class="transc">Compensa, parceiro. Tirando diesel, pedágio, pneu, parcela e tudo, sobra uns cinco mil e setecentos. Pode fechar.</div></div><div class="b ele cartao"><b>✅ Compensa</b>
+  <div class="cel rev d2"><div class="tela"><div class="zap-status"><span>10:41</span><span>●●● 5G ▮</span></div><div class="zap-topo"><span class="volta">‹</span><img src="/chofer/img/logo.png" alt=""><div><b>Chofer</b><small>online</small></div></div><div class="zap-chat"><span class="dia">Hoje</span><div class="b eu audio toca" data-audio="/chofer/audio/motorista.m4a"><div class="linha"><span class="foto motorista"></span><span class="play"></span><span class="onda" data-n="34"></span></div><div class="info"><span>0:05</span><time>10:41</time></div><div class="transc">Ô Chofer, me ofereceram 11.800 pra levar um granel de Rio Verde pra Santos. Compensa?</div></div><div class="b ele audio toca" data-audio="/chofer/audio/chofer.m4a"><div class="linha"><span class="foto " style="background-image:url(/chofer/img/logo.png)"></span><span class="play"></span><span class="onda" data-n="34"></span></div><div class="info"><span>0:08</span><time>10:41</time></div><div class="transc">Compensa, parceiro. Tirando diesel, pedágio, pneu, manutenção e imposto, sobram 5.700. Te mandei a conta e o PDF.</div></div><div class="b ele cartao"><b>✅ Compensa</b>
 Rio Verde/GO → Santos/SP · 980 km + 120 km de volta vazio
 Granel sólido · 37 t
 
@@ -51,6 +52,29 @@ Parcela e fixos: R$ 882
 Gasto total: R$ 6.035
 
 <b>Sobra: R$ 5.765</b> (48,9% do frete)<time>10:41</time></div><div class="b ele doc"><div class="arq"><span class="pdf">PDF</span><div><b>Analise da oferta - 26-11-2026.pdf</b><small>6 páginas · PDF</small></div></div><time>10:42</time></div></div></div></div>
+</div></section>
+
+<section class="secao voz" id="voz"><div class="wrap">
+  <div class="topo-sec centro">
+    <p class="olho rev">Fala com ele por áudio</p>
+    <h2 class="rev d1"><span class="c">Sem digitar nada.</span><br>Você manda áudio. <span class="lar">Ele responde em áudio.</span></h2>
+    <p class="sub rev d2" style="margin-left:auto;margin-right:auto">Toca e ouve. É assim a conversa com o Chofer.</p>
+  </div>
+  <div class="dialogo">
+    <button class="player eu rev" data-audio="/chofer/audio/motorista.m4a" type="button">
+      <span class="quem"><span class="foto motorista"></span><span><b>Você</b><small>manda o frete por áudio</small></span></span>
+      <span class="tocar"><i></i></span><span class="onda" data-n="44"></span><span class="tempo">0:05</span>
+    </button>
+    <button class="player ele rev d1" data-audio="/chofer/audio/chofer.m4a" type="button">
+      <span class="quem"><span class="foto" style="background-image:url(/chofer/img/logo.png)"></span><span><b>Chofer</b><small>responde em áudio, na hora</small></span></span>
+      <span class="tocar"><i></i></span><span class="onda" data-n="44"></span><span class="tempo">0:08</span>
+    </button>
+  </div>
+  <div class="tres">
+    <div class="rev"><b>Entende teu jeito de falar</b><span>"Onze e oitocentos", "granel", "volta vazio". Fala do teu jeito que ele entende.</span></div>
+    <div class="rev d1"><b>Responde com voz, igual um parceiro</b><span>Ouve a resposta no posto, na fila da carga, na cabine. Sem ler tabela.</span></div>
+    <div class="rev d2"><b>E manda os números escritos</b><span>O cartão com a conta e o PDF chegam junto, pra você conferir e mostrar.</span></div>
+  </div>
 </div></section>
 
 <section class="secao cinza" id="frete"><div class="wrap dupla">
@@ -167,7 +191,7 @@ Gasto total: R$ 6.035
     <p class="d">Tudo no teu WhatsApp. Pago no Pix.</p>
     <ul class="lista">
       <li><span>Conta de <b>todo frete</b> que você mandar</span></li>
-      <li><span>Resposta em <b>áudio</b>, igual um parceiro</span></li>
+      <li><span><b>Entende áudio e responde em áudio</b>, igual um parceiro</span></li>
       <li><span><b>PDF</b> de cada frete, com quanto pedir</span></li>
       <li><span>Gastos anotados pela <b>foto do cupom</b></span></li>
       <li><span>Fechamento do mês e <b>custo do teu km</b></span></li>
@@ -189,7 +213,7 @@ Gasto total: R$ 6.035
   <div class="perguntas">
     <details class="pergunta rev"><summary>Preciso baixar algum aplicativo?</summary><p>Não. O Chofer funciona inteiro no teu WhatsApp. Você manda áudio ou mensagem, igual manda pra um amigo.</p></details>
     <details class="pergunta rev"><summary>Serve pro meu caminhão?</summary><p>Serve pra qualquer caminhão. No começo ele pergunta o modelo, os eixos, quanto faz por litro e a parcela, e faz a conta com os teus números.</p></details>
-    <details class="pergunta rev"><summary>Ele responde por áudio?</summary><p>Sim. O veredito vem em áudio, e os números vêm escritos e no PDF, pra você conferir.</p></details>
+    <details class="pergunta rev"><summary>Posso mandar áudio?</summary><p>Pode e deve. Ele entende áudio do jeito que você fala, e te responde por áudio também, com a voz dele. Os números vêm escritos e no PDF, pra você conferir.</p></details>
     <details class="pergunta rev"><summary>De onde vem o preço do diesel?</summary><p>Do cupom que você mandou por último ou da pesquisa semanal da ANP na tua região. Se você disser o preço, ele usa o teu.</p></details>
     <details class="pergunta rev"><summary>Como eu pago?</summary><p>No Pix. São R$ 49,90 por mês.</p></details>
     <details class="pergunta rev"><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. Não valeu a pena, a gente devolve o teu dinheiro.</p></details>
@@ -208,6 +232,6 @@ Gasto total: R$ 6.035
 <footer><div class="wrap">Chofer é um produto do Via Pesados · Via Pesados e Sistemas Ltda · CNPJ 68.835.124/0001-20</div></footer>
 <a class="zap-flutuante" data-zap data-cta="flutuante" href="#" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24"><use href="#zap"/></svg></a>
 
-<script src="/chofer/chofer.js?v=4"></script>
+<script src="/chofer/chofer.js?v=5"></script>
 </body>
 </html>
