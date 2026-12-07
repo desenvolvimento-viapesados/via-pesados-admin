@@ -54,12 +54,42 @@
     v.addEventListener('seeking', function () { ultimo = null; });
   }
 
-  // Botão que acompanha no celular: aparece depois que o botão do topo sai da tela.
-  var flut = document.querySelector('.flutuante'), ref = document.querySelector('.heroi .botao');
-  if (flut && ref && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (e) {
-      var abaixo = !e[0].isIntersecting && e[0].boundingClientRect.top < 0;
-      flut.classList.toggle('ver', abaixo);
-    }).observe(ref);
+  // A onda dos áudios no WhatsApp de exemplo: barras de altura variada, sempre as mesmas.
+  document.querySelectorAll('.onda').forEach(function (o, k) {
+    var n = Number(o.dataset.n || 30), h = '', x = 7 + k * 13;
+    for (var i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; h += '<i style="height:' + (18 + Math.round(82 * x / 233280)) + '%"></i>'; }
+    o.innerHTML = h;
+  });
+
+  // A conversa de exemplo rola sozinha até a última mensagem quando aparece na tela.
+  if ('IntersectionObserver' in window) {
+    var ioChat = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        ioChat.unobserve(e.target);
+        var c = e.target, fim = c.scrollHeight - c.clientHeight;
+        if (fim <= 0) return;
+        setTimeout(function () {
+          var t0 = null, de = c.scrollTop;
+          (function passo(t) {
+            if (t0 === null) t0 = t;
+            var k = Math.min(1, (t - t0) / 3800), ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            c.scrollTop = de + (fim - de) * ease;
+            if (k < 1) requestAnimationFrame(passo);
+          })(performance.now());
+        }, 1600);
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll('.zap-chat').forEach(function (c) { ioChat.observe(c); });
+  }
+
+  // Entrada suave das partes ao rolar a página.
+  var els = document.querySelectorAll('.rev');
+  if (!('IntersectionObserver' in window)) els.forEach(function (e) { e.classList.add('no-ar'); });
+  else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('no-ar'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (e) { io.observe(e); });
   }
 })();
