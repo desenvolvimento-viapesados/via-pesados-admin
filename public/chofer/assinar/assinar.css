@@ -1,0 +1,108 @@
+/* Chofer — checkout próprio (/chofer/assinar). Mesmo desenho do checkout do Via Pesados
+ * (uma coluna, uma decisão por tela), na marca do Chofer: fundo branco, traço laranja, botão verde. */
+:root {
+  --tinta: #0b0b0c;
+  --cinza: #6e6b73;
+  --linha: #e7e5e0;
+  --campo: #f6f5f2;
+  --laranja: #FF6E00;
+  --verde: #1DB954;
+  --verde-forte: #17a34a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #fff; color: var(--tinta); line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+.cab { display: flex; justify-content: center; padding: 34px 20px 0; }
+.marca { display: flex; align-items: center; gap: 11px; }
+.marca img { width: 42px; height: 42px; border-radius: 12px; }
+.marca b { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.marca small { display: block; font-size: .76rem; color: var(--cinza); font-weight: 500; }
+
+.coluna { width: min(440px, 100% - 40px); margin: 0 auto; padding: 46px 0 30px; flex: 1; }
+.tela { animation: entra .35s ease both; }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.traco { display: block; width: 44px; height: 3px; border-radius: 3px; background: var(--laranja); margin-bottom: 24px; }
+h1 { font-size: clamp(1.9rem, 6.5vw, 2.4rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.lede { font-size: 1.06rem; color: #3a383d; margin-top: 12px; }
+.rotulo { font-size: .95rem; font-weight: 600; color: var(--cinza); }
+.preco { display: flex; align-items: baseline; gap: 8px; margin-top: 22px; }
+.preco b { font-size: 2.1rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.preco span { font-size: 1rem; color: var(--cinza); }
+.preco.grande { margin-top: 8px; }
+.preco.grande b { font-size: 2.6rem; }
+
+form { display: grid; gap: 16px; margin-top: 30px; }
+label { display: grid; gap: 7px; font-size: .92rem; font-weight: 600; }
+label small { font-size: .82rem; font-weight: 400; color: var(--cinza); }
+input { font: inherit; font-size: 1.08rem; font-weight: 500; width: 100%; padding: 15px 16px; border-radius: 14px; border: 1.5px solid var(--linha); background: var(--campo); color: var(--tinta); outline: none; transition: border-color .2s, background .2s, box-shadow .2s; }
+input::placeholder { color: #a9a6ae; font-weight: 400; }
+input:focus { border-color: var(--laranja); background: #fff; box-shadow: 0 0 0 4px rgba(255,110,0,.12); }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--campo) inset; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sub-rotulo { font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); margin-top: 8px; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font: inherit; font-size: 1.1rem; font-weight: 800; letter-spacing: -.01em; padding: 18px; border: 0; border-radius: 999px; background: var(--verde); color: #fff; cursor: pointer; box-shadow: 0 12px 28px -12px rgba(29,185,84,.8); transition: transform .2s, background .2s, opacity .2s; margin-top: 6px; }
+.btn:hover { background: var(--verde-forte); transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: wait; transform: none; }
+.btn.claro { background: #fff; color: var(--tinta); border: 1.5px solid var(--linha); box-shadow: none; font-weight: 700; font-size: 1rem; margin-top: 10px; }
+.btn.claro:hover { background: var(--campo); }
+.btn .gira, .gerando i, .esperando i { display: inline-block; }
+.btn .gira { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: gira .8s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+.link { display: block; margin: 22px auto 0; background: none; border: 0; font: inherit; font-size: .92rem; color: var(--cinza); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #cfccc6; }
+.link:hover { color: var(--tinta); }
+.link.esquerda { margin: -4px 0 0; text-align: left; }
+
+.erro { font-size: .94rem; font-weight: 600; color: #b42318; background: #fef3f2; border: 1px solid #fecdca; padding: 12px 14px; border-radius: 12px; margin-top: 4px; }
+.nota { font-size: .86rem; color: var(--cinza); text-align: center; margin-top: 16px; }
+
+.garantias { list-style: none; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--linha); display: grid; gap: 10px; }
+.garantias li { font-size: .92rem; color: #3a383d; padding-left: 26px; position: relative; }
+.garantias li::before { content: ''; position: absolute; left: 0; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat; }
+
+.formas { display: grid; gap: 10px; margin-top: 30px; }
+.forma { display: flex; align-items: center; gap: 15px; width: 100%; text-align: left; font: inherit; padding: 17px 18px; border-radius: 16px; border: 1.5px solid var(--linha); background: #fff; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.forma:hover { border-color: var(--verde); background: #f3fcf6; }
+.forma:disabled { opacity: .45; cursor: wait; }
+.forma .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--campo); display: grid; place-items: center; color: var(--tinta); transition: background .2s, color .2s; }
+.forma:hover .ico { background: var(--verde); color: #fff; }
+.forma svg { width: 22px; height: 22px; fill: currentColor; }
+.forma b { display: block; font-size: 1.06rem; font-weight: 700; }
+.forma small { display: block; font-size: .88rem; color: var(--cinza); margin-top: 1px; }
+.gerando, .esperando { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: .92rem; color: var(--cinza); margin-top: 18px; }
+.gerando i { width: 14px; height: 14px; border: 2px solid var(--linha); border-top-color: var(--verde); border-radius: 50%; animation: gira .8s linear infinite; }
+.esperando i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: pisca 1.4s ease-in-out infinite; }
+@keyframes pisca { 50% { opacity: .25; } }
+
+.qr { margin: 26px auto 18px; width: 236px; padding: 14px; border-radius: 20px; border: 1.5px solid var(--linha); background: #fff; }
+.qr img { display: block; width: 100%; height: auto; }
+.passos { margin-top: 26px; padding: 18px 18px 18px 38px; border-radius: 16px; background: var(--campo); display: grid; gap: 6px; font-size: .94rem; color: #3a383d; }
+.linha-digitavel { margin: 24px 0 12px; padding: 14px 16px; border-radius: 14px; background: var(--campo); font-family: ui-monospace, Menlo, monospace; font-size: .9rem; line-height: 1.6; word-break: break-all; color: #3a383d; }
+
+.marcar { display: flex; gap: 12px; align-items: flex-start; padding: 15px 16px; border-radius: 14px; border: 1.5px solid var(--linha); cursor: pointer; font-weight: 400; }
+.marcar input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--verde); padding: 0; }
+.marcar b { display: block; font-size: .96rem; font-weight: 700; }
+.marcar small { display: block; margin-top: 3px; }
+.marcar:has(input:checked) { border-color: var(--verde); background: #f3fcf6; }
+.cadeado { margin-top: 4px; }
+
+.ok { width: 76px; height: 76px; border-radius: 50%; background: var(--verde); display: grid; place-items: center; margin-bottom: 26px; box-shadow: 0 16px 34px -14px rgba(29,185,84,.9); animation: estoura .5s cubic-bezier(.2,1.6,.4,1) both; }
+.ok svg { width: 38px; height: 38px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes estoura { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+[data-tela="pago"] .btn { margin-top: 30px; }
+
+.rodape { text-align: center; padding: 20px 20px 34px; font-size: .8rem; color: var(--cinza); display: grid; gap: 8px; }
+.seguro { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; }
+.seguro svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 420px) {
+  .cab { padding-top: 24px; }
+  .coluna { padding-top: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .tela, .ok { animation: none; } }

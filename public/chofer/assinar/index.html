@@ -9,61 +9,144 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/chofer/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/chofer/chofer.css?v=8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/chofer/assinar/assinar.css?v=1">
 <script src="/conheca/medicao.js?v=5" defer></script>
 </head>
-<body class="pg-assinar">
+<body>
 
-<header class="topo"><div class="wrap">
-  <a class="marca-chofer" href="/chofer"><img src="/chofer/img/logo.png" alt=""><div><b>Chofer</b><span>do Via Pesados</span></div></a>
-  <span class="seguro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro</span>
-</div></header>
+<header class="cab">
+  <a href="/chofer" class="marca"><img src="/chofer/img/logo.png" alt=""><span><b>Chofer</b><small>do Via Pesados</small></span></a>
+</header>
 
-<main class="assinar"><div class="wrap grade">
+<main class="coluna">
 
-  <section class="resumo">
-    <p class="olho">Assinatura do Chofer</p>
-    <h1><span class="c">Falta pouco.</span><br>Preenche e paga.</h1>
-    <div class="valor-linha"><span class="num"><sup>R$</sup>49,90</span><span class="por">por mês</span></div>
-    <ul class="lista">
-      <li><span>Conta de <b>todo frete</b> que você mandar</span></li>
-      <li><span><b>Entende áudio e responde em áudio</b></span></li>
-      <li><span><b>PDF</b> de cada frete, com quanto pedir</span></li>
-      <li><span>Gastos pela <b>foto do cupom</b> e fechamento do mês</span></li>
-      <li><span>Manutenção e documentos, <b>com aviso</b></span></li>
-    </ul>
-    <div class="garantia-curta"><b>Garantia de 7 dias.</b> Não valeu a pena, a gente devolve o teu dinheiro.</div>
-  </section>
-
-  <section class="caixa">
-    <form id="form-assinar" novalidate>
-      <label>Nome completo
-        <input name="nome" autocomplete="name" required maxlength="120" placeholder="Como está no documento">
-      </label>
-      <label>CPF
-        <input name="cpf" inputmode="numeric" autocomplete="off" required maxlength="14" placeholder="000.000.000-00">
-      </label>
-      <label>WhatsApp
-        <input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength="16" placeholder="(00) 90000-0000">
-        <small>O número em que você vai conversar com o Chofer.</small>
-      </label>
-      <label class="escondido" aria-hidden="true">Site <input name="site" tabindex="-1" autocomplete="off"></label>
+  <!-- 1. Dados -->
+  <section class="tela" data-tela="dados">
+    <span class="traco"></span>
+    <h1>Assinar o Chofer</h1>
+    <p class="lede">A conta inteira do frete no teu WhatsApp, por áudio ou mensagem.</p>
+    <div class="preco"><b>R$ 49,90</b><span>por mês</span></div>
+    <form id="f-dados" novalidate>
+      <label>Nome completo<input name="nome" autocomplete="name" maxlength="120" placeholder="Como está no documento"></label>
+      <label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></label>
+      <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(00) 90000-0000">
+        <small>O número em que você vai conversar com o Chofer.</small></label>
+      <label class="isca" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
       <p class="erro" role="alert" hidden></p>
-      <button class="btn-pagar" type="submit"><span>Ir para o pagamento</span></button>
-      <p class="nota">Na próxima tela você paga no Pix, no cartão ou no boleto. A cobrança é mensal e você cancela quando quiser.</p>
+      <button class="btn" type="submit">Continuar</button>
     </form>
-
-    <div class="pronto" hidden>
-      <h2>Você já assina o Chofer.</h2>
-      <p>Esse CPF já está com a assinatura paga. É só chamar o Chofer no WhatsApp.</p>
-    </div>
+    <ul class="garantias">
+      <li><b>Garantia de 7 dias.</b> Não valeu a pena, a gente devolve o teu dinheiro.</li>
+      <li><b>Sem fidelidade.</b> Cancela quando quiser, falando com a gente no WhatsApp.</li>
+    </ul>
   </section>
 
-</div></main>
+  <!-- 2. Forma de pagamento -->
+  <section class="tela" data-tela="forma" hidden>
+    <span class="traco"></span>
+    <h1><span class="nome-primeiro"></span>, como você prefere pagar?</h1>
+    <div class="preco"><b>R$ 49,90</b><span>por mês</span></div>
+    <div class="formas">
+      <button type="button" class="forma" data-forma="pix">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM16 16h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg></span>
+        <span><b>Pix</b><small>Na hora. Aprovado em segundos.</small></span>
+      </button>
+      <button type="button" class="forma" data-forma="cartao">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19" stroke="currentColor" stroke-width="2.4"/></svg></span>
+        <span><b>Cartão de crédito</b><small>Pode deixar no automático todo mês.</small></span>
+      </button>
+      <button type="button" class="forma" data-forma="boleto">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h2v14h-2zM14 5h1v14h-1zM17 5h1v14h-1zM20 5h1v14h-1z"/></svg></span>
+        <span><b>Boleto</b><small>Vence em 2 dias. Libera quando compensar.</small></span>
+      </button>
+    </div>
+    <p class="erro" role="alert" hidden></p>
+    <p class="gerando" hidden><i></i>Gerando…</p>
+    <button type="button" class="link" data-ir="dados">Corrigir meus dados</button>
+  </section>
 
-<footer><div class="wrap">Chofer é um produto do Via Pesados · Via Pesados e Sistemas Ltda · CNPJ 68.835.124/0001-20</div></footer>
+  <!-- 3a. Pix -->
+  <section class="tela" data-tela="pix" hidden>
+    <span class="traco"></span>
+    <p class="rotulo">Pague com Pix</p>
+    <div class="preco grande"><b>R$ 49,90</b><span>por mês</span></div>
+    <div class="qr"><img alt="QR Code do Pix"></div>
+    <button type="button" class="btn" data-copiar="pix">Copiar código Pix</button>
+    <p class="esperando"><i></i>Assim que o pagamento cair, esta tela muda sozinha.</p>
+    <ol class="passos">
+      <li>Abre o app do teu banco e escolhe <b>Pix</b>.</li>
+      <li>Lê o QR Code ou cola o código copiado.</li>
+      <li>Confere <b>R$ 49,90</b> e confirma.</li>
+    </ol>
+    <button type="button" class="link" data-ir="forma">Escolher outra forma</button>
+  </section>
 
-<script src="/chofer/assinar/assinar.js?v=1"></script>
+  <!-- 3b. Boleto -->
+  <section class="tela" data-tela="boleto" hidden>
+    <span class="traco"></span>
+    <p class="rotulo">Teu boleto</p>
+    <div class="preco grande"><b>R$ 49,90</b><span>por mês</span></div>
+    <p class="linha-digitavel"></p>
+    <button type="button" class="btn" data-copiar="boleto">Copiar linha do boleto</button>
+    <a class="btn claro" target="_blank" rel="noopener" data-boleto-pdf>Abrir o boleto em PDF</a>
+    <p class="nota">Vence em <span class="vence"></span>. O boleto leva até 2 dias úteis para compensar; assim que compensar, a gente te chama no WhatsApp.</p>
+    <button type="button" class="link" data-ir="forma">Escolher outra forma</button>
+  </section>
+
+  <!-- 3c. Cartão -->
+  <section class="tela" data-tela="cartao" hidden>
+    <span class="traco"></span>
+    <p class="rotulo">Cartão de crédito</p>
+    <div class="preco grande"><b>R$ 49,90</b><span>por mês</span></div>
+    <form id="f-cartao" novalidate>
+      <label>Número do cartão<input name="numero" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="0000 0000 0000 0000"></label>
+      <label>Nome impresso no cartão<input name="nome" autocomplete="cc-name" maxlength="60" placeholder="Como está no cartão"></label>
+      <div class="dupla">
+        <label>Validade<input name="validade" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/AA"></label>
+        <label>CVV<input name="cvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123"></label>
+      </div>
+      <p class="sub-rotulo">Do titular do cartão</p>
+      <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="voce@email.com"></label>
+      <div class="dupla">
+        <label>CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+        <label>Número da casa<input name="casa" autocomplete="off" maxlength="10" placeholder="123"></label>
+      </div>
+      <button type="button" class="link esquerda" data-outro-titular>O cartão é de outra pessoa?</button>
+      <div class="outro-titular" hidden>
+        <label>Nome do titular<input name="titular_nome" autocomplete="off" maxlength="120"></label>
+        <label>CPF do titular<input name="titular_cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></label>
+      </div>
+      <label class="marcar"><input type="checkbox" name="autorizar"><span><b>Cobrar automático todo mês neste cartão</b><small>Você não precisa pagar de novo todo mês. Cancela quando quiser, falando com a gente.</small></span></label>
+      <p class="erro" role="alert" hidden></p>
+      <button class="btn" type="submit">Pagar R$ 49,90</button>
+      <p class="nota cadeado">O cartão vai direto para o banco, criptografado. A gente não guarda o número.</p>
+    </form>
+    <button type="button" class="link" data-ir="forma">Escolher outra forma</button>
+  </section>
+
+  <!-- 4. Pago -->
+  <section class="tela" data-tela="pago" hidden>
+    <div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1><span class="nome-primeiro"></span>, você é do Chofer.</h1>
+    <p class="lede">Pagamento confirmado. A gente te chama no WhatsApp <b class="zap-numero"></b> para começar. Já pode ir separando o próximo frete.</p>
+    <a class="btn" href="/chofer">Voltar para a página do Chofer</a>
+  </section>
+
+  <!-- já assina -->
+  <section class="tela" data-tela="ja" hidden>
+    <span class="traco"></span>
+    <h1>Você já assina o Chofer.</h1>
+    <p class="lede">Esse CPF já está com a assinatura paga. É só chamar o Chofer no WhatsApp.</p>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <p class="seguro"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Pagamento seguro</p>
+  <p>Chofer é um produto do Via Pesados · Via Pesados e Sistemas Ltda · CNPJ 68.835.124/0001-20</p>
+</footer>
+
+<script src="/chofer/assinar/assinar.js?v=2"></script>
 </body>
 </html>

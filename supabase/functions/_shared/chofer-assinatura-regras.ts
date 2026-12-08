@@ -64,3 +64,66 @@ export function hojeEmBrasilia(agora = new Date()): string {
 export function statusDaAssinatura(statusDaCobranca: 'pago' | 'pendente' | 'atrasado' | 'cancelado'): 'pago' | 'aguardando' | 'atrasado' | 'cancelado' {
   return statusDaCobranca === 'pendente' ? 'aguardando' : statusDaCobranca;
 }
+
+/** Tentativas de cartão por hora, por IP e por tentativa de assinatura (barra quem testa cartão roubado). */
+export const TETO_CARTAO_HORA = 5;
+
+/**
+ * Vencimento da primeira mensalidade: daqui a 2 dias (em Brasília). O Pix e o cartão pagam na hora
+ * de qualquer jeito; os 2 dias dão tempo ao boleto. As próximas vencem no mesmo dia, todo mês.
+ */
+export function primeiroVencimento(agora = new Date()): string {
+  return new Date(agora.getTime() - 3 * 3_600_000 + 2 * 86_400_000).toISOString().slice(0, 10);
+}
+
+export type CartaoLido = {
+  cartao: { holderName: string; number: string; expiryMonth: string; expiryYear: string; ccv: string };
+  titular: { nome?: string; cpf?: string; email: string; cep: string; numero: string };
+};
+
+/**
+ * O cartão que a página manda. Confere o básico aqui (para o erro ser claro em português);
+ * o resto quem confere é o Asaas. Nada disto é gravado.
+ */
+export function lerCartao(corpo: Record<string, unknown>, agora = new Date()): { ok: true } & CartaoLido | { ok: false; erro: string } {
+  const c = (corpo.cartao ?? {}) as Record<string, unknown>;
+  const t = (corpo.titular ?? {}) as Record<string, unknown>;
+  const holderName = String(c.nome ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
+  const number = soDigitos(c.numero);
+  const [mm, aa] = String(c.validade ?? '').split('/').map((s) => soDigitos(s));
+  const ccv = soDigitos(c.cvv);
+  if (holderName.length < 3) return { ok: false, erro: 'Escreva o nome como está no cartão.' };
+  if (number.length < 13 || number.length > 19 || !luhn(number)) return { ok: false, erro: 'Confira o número do cartão.' };
+  const mes = Number(mm), ano = aa?.length === 2 ? 2000 + Number(aa) : Number(aa);
+  const hoje = new Date(agora.getTime() - 3 * 3_600_000);
+  if (!(mes >= 1 && mes <= 12) || !(ano >= 2000)
+    || ano < hoje.getUTCFullYear() || (ano === hoje.getUTCFullYear() && mes < hoje.getUTCMonth() + 1)) {
+    return { ok: false, erro: 'Confira a validade do cartão (mês/ano).' };
+  }
+  if (ccv.length < 3 || ccv.length > 4) return { ok: false, erro: 'Confira o código de segurança (CVV).' };
+  const email = String(t.email ?? '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return { ok: false, erro: 'Confira o e-mail do titular.' };
+  const cep = soDigitos(t.cep);
+  if (cep.length !== 8) return { ok: false, erro: 'Confira o CEP do titular.' };
+  const numero = String(t.numero ?? '').trim().slice(0, 10);
+  if (!numero) return { ok: false, erro: 'Escreva o número da casa do titular.' };
+  const cpfTitular = soDigitos(t.cpf);
+  if (cpfTitular && !cpfValido(cpfTitular)) return { ok: false, erro: 'Confira o CPF do titular do cartão.' };
+  const nomeTitular = String(t.nome ?? '').replace(/\s+/g, ' ').trim();
+  return {
+    ok: true,
+    cartao: { holderName, number, expiryMonth: String(mes).padStart(2, '0'), expiryYear: String(ano), ccv },
+    titular: { nome: cpfTitular && nomeTitular ? nomeTitular : undefined, cpf: cpfTitular || undefined, email, cep, numero },
+  };
+}
+
+/** O dígito de controle do número do cartão (Luhn). */
+function luhn(n: string): boolean {
+  let soma = 0;
+  for (let i = 0; i < n.length; i++) {
+    let d = Number(n[n.length - 1 - i]);
+    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+    soma += d;
+  }
+  return soma % 10 === 0;
+}
