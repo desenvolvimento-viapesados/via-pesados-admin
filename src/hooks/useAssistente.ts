@@ -365,6 +365,23 @@ export const useLinkDaMidia = (caminho: string | null | undefined) =>
     staleTime: 50 * 60_000,
   });
 
+/**
+ * Áudio/foto que chegou pela YCloud e ainda não foi guardado (antes de 09/12/2026 só
+ * o Davi guardava). Pede ao servidor uma vez; ele baixa, guarda e transcreve.
+ */
+export const useMidiaQueFalta = (m: { id: string; tipo: string; media_url?: string | null; media_salva?: string | null }) =>
+  useQuery({
+    queryKey: ['wa', 'midia-falta', m.id],
+    enabled: ['audio', 'imagem'].includes(m.tipo) && !m.media_salva && !!m.media_url && /ycloud\.com/i.test(m.media_url ?? ''),
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('wa-acao', { body: { acao: 'midia', mensagem_id: m.id } });
+      if (error) throw error;
+      return data as { media_salva: string | null; transcricao: string | null };
+    },
+    retry: false,
+    staleTime: Infinity,
+  });
+
 /* ── tempo real ───────────────────────────────────────────────── */
 
 /**

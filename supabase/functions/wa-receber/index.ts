@@ -3,7 +3,7 @@ import { semSufixo, chaveDaInstancia } from '../_shared/evolution.ts';
 import { aoChegarMensagem, aoFalharEntrega } from '../_shared/prospeccao-entrada.ts';
 import { grafiaDaConversa, variantes } from '../_shared/prospeccao-regras.ts';
 import { aoChegarParaOAssistente } from '../_shared/assistente-entrada.ts';
-import { deBase64, guardarMidia } from '../_shared/assistente-midia.ts';
+import { deBase64, guardarMidia, guardarMidiaDaYCloud } from '../_shared/assistente-midia.ts';
 import { ehNumeroDeTeste, numerosDoAviso } from '../_shared/assistente-regras.ts';
 import { textoDoCartao } from '../_shared/davi-insistencia.ts';
 
@@ -396,6 +396,15 @@ Deno.serve(async (req) => {
           await guardarMidia(db, conversa.id, gravada.id, deBase64(n.base64), String(n.metadata?.mime ?? ''));
         } catch (e) {
           console.warn('wa-receber: mídia não guardada', e);
+        }
+      }
+      /* YCloud: o link só abre com a chave e expira. Guarda (e transcreve) já, para a
+         tela tocar o áudio em qualquer conversa, não só nas do Davi. */
+      if (origem === 'ycloud' && gravada?.id && n.media_url && ['audio', 'imagem', 'documento'].includes(n.tipo)) {
+        try {
+          await guardarMidiaDaYCloud(db, { id: gravada.id, conversa_id: conversa.id, tipo: n.tipo, media_url: n.media_url, metadata: n.metadata ?? null });
+        } catch (e) {
+          console.warn('wa-receber: mídia da YCloud não guardada', e);
         }
       }
       /* O dono escrevendo para o número oficial (dono, 25/11/2026): quem responde é o

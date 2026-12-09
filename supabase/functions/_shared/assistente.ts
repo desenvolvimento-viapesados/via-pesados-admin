@@ -24,7 +24,8 @@ import {
 import { INSTRUCOES_DOSSIE, SCHEMA_DOSSIE } from './assistente-roteiro.ts';
 import { celularesNoTexto, dataDoRetorno } from './davi-insistencia.ts';
 import { enviarTemplate, statusDoModelo } from './wa.ts';
-import { BUCKET, extensaoDe, guardarMidia, paraBase64, tipoBase } from './assistente-midia.ts';
+import { BUCKET, extensaoDe, guardarMidia, paraBase64, tipoBase, transcrever, transcritor } from './assistente-midia.ts';
+export { transcrever, transcritor };
 
 // deno-lint-ignore no-explicit-any
 export type Db = any;
@@ -137,15 +138,6 @@ export function chaveDaIA(): boolean {
   return !!Deno.env.get('ANTHROPIC_API_KEY');
 }
 
-type Transcritor = { nome: 'groq' | 'openai'; url: string; chave: string; modelo: string };
-export function transcritor(): Transcritor | null {
-  const groq = Deno.env.get('GROQ_API_KEY');
-  if (groq) return { nome: 'groq', url: 'https://api.groq.com/openai/v1/audio/transcriptions', chave: groq, modelo: 'whisper-large-v3-turbo' };
-  const openai = Deno.env.get('OPENAI_API_KEY');
-  if (openai) return { nome: 'openai', url: 'https://api.openai.com/v1/audio/transcriptions', chave: openai, modelo: 'gpt-4o-mini-transcribe' };
-  return null;
-}
-
 /* ── mídia: baixar na hora, guardar, transcrever ─────────────────── */
 
 /** Os bytes de um áudio ou foto: do bucket, se já guardado; senão do provedor (e guarda). */
@@ -181,27 +173,6 @@ export async function bytesDaMensagem(db: Db, m: Mensagem, inst: Instancia): Pro
   const mime = tipoBase(mimeGravado ?? baixado.tipo);
   await guardarMidia(db, m.conversa_id, m.id, baixado.bytes, mime);
   return { bytes: baixado.bytes, mime };
-}
-
-/** Uma transcrição, pela API compatível com a da OpenAI. Null se não tem chave ou falhou. */
-export async function transcrever(bytes: Uint8Array, mime: string): Promise<string | null> {
-  const t = transcritor();
-  if (!t) return null;
-  const form = new FormData();
-  form.append('file', new Blob([bytes as Uint8Array<ArrayBuffer>], { type: tipoBase(mime) || 'audio/ogg' }), `audio.${extensaoDe(mime) === 'bin' ? 'ogg' : extensaoDe(mime)}`);
-  form.append('model', t.modelo);
-  form.append('language', 'pt');
-  form.append('response_format', 'json');
-  try {
-    const r = await fetch(t.url, { method: 'POST', headers: { Authorization: `Bearer ${t.chave}` }, body: form, signal: AbortSignal.timeout(45_000) });
-    const d = await r.json().catch(() => null);
-    if (!r.ok) { console.warn('assistente: transcrição recusada', r.status, d?.error?.message ?? ''); return null; }
-    const texto = String(d?.text ?? '').trim();
-    return texto || null;
-  } catch (e) {
-    console.warn('assistente: transcrição falhou', e instanceof Error ? e.message : e);
-    return null;
-  }
 }
 
 /**

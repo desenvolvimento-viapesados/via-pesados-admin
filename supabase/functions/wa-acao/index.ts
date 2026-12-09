@@ -3,6 +3,7 @@ import { evolution, criarInstancia, garantirWebhook, paraEnvio } from '../_share
 import { apagarWebhook, configYCloud, criarWebhook, enviarTextoPorYCloud, EVENTOS, listarWebhooks }
   from '../_shared/ycloud.ts';
 import { enviarTemplate } from '../_shared/wa.ts';
+import { guardarMidiaDaYCloud } from '../_shared/assistente-midia.ts';
 import { exemploDoModelo } from '../_shared/conferirParams.ts';
 import { ehNumeroDeTeste, numerosDoAviso } from '../_shared/assistente-regras.ts';
 
@@ -14,6 +15,7 @@ import { ehNumeroDeTeste, numerosDoAviso } from '../_shared/assistente-regras.ts
  *   estado     consulta a conexão e atualiza a linha
  *   nova       cadastra o número de alguém da equipe
  *   ler        zera o contador de não lidas
+ *   midia      busca na YCloud o áudio/foto que ainda não foi guardado
  *   ligar_eventos  aponta o webhook da YCloud para cá e guarda o segredo
  *
  * Envio é o único ponto onde as duas origens divergem de verdade, e a
@@ -105,6 +107,19 @@ Deno.serve(async (req) => {
         updated_at: new Date().toISOString(),
       }).eq('id', inst.id);
       return json(200, { ok: true, estado });
+    }
+
+    /* ── mídia que ficou só com o link da YCloud ─────────────────── */
+    if (acao === 'midia') {
+      const { data: m } = await db.from('wa_mensagens')
+        .select('id, conversa_id, tipo, media_url, media_salva, transcricao, metadata, wa_instancias(origem)')
+        .eq('id', corpo.mensagem_id).maybeSingle();
+      if (!m) return json(404, { error: 'mensagem não encontrada' });
+      if (m.media_salva) return json(200, { ok: true, media_salva: m.media_salva, transcricao: m.transcricao });
+      // deno-lint-ignore no-explicit-any
+      if ((m as any).wa_instancias?.origem !== 'ycloud') return json(200, { ok: true, media_salva: null });
+      const r = await guardarMidiaDaYCloud(db, m);
+      return json(200, { ok: true, ...r });
     }
 
     /* ── marcar como lida ────────────────────────────────────────── */

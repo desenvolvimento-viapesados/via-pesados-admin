@@ -80,8 +80,10 @@ export const useConversas = (instanciaId: string | null) =>
   useQuery({
     queryKey: ['wa', 'conversas', instanciaId ?? 'todas'],
     queryFn: async () => {
+      /* Mais recente primeiro, sempre (dono, 09/12/2026: "as do topo não são as mais
+         recentes"). Quem o Davi fixou para o Xavier continua com o alfinete e no
+         filtro "Fixadas", mas não segura mais o topo. */
       let q = supabase.from('wa_conversas').select('*')
-        .order('fixada', { ascending: false })
         .order('ultima_mensagem_em', { ascending: false, nullsFirst: false })
         .limit(200);
       if (instanciaId) q = q.eq('instancia_id', instanciaId);

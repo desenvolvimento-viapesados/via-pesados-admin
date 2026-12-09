@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import {
   MODOS, ROTULO_DO_MODO, ROTULO_DA_ETAPA, horarioFalado, fiscal, dentroDoHorario, janelaAberta, ehNumeroDeTeste,
   precoDeHoje, valoresLiberados,
-  useAcaoDoAssistente, useReuniaoDoAssistente, useTurnosDaConversa, useLinkDaMidia,
+  useAcaoDoAssistente, useReuniaoDoAssistente, useTurnosDaConversa, useLinkDaMidia, useMidiaQueFalta,
   type AssistenteConfig, type AssistenteConversa, type AssistenteTurno, type Modo, type Etapa, type ItemCitado,
 } from '@/hooks/useAssistente';
 import type { Mensagem } from '@/hooks/useWhatsApp';
@@ -654,7 +654,9 @@ const ehMarcador = (t: string | null | undefined) => /^\[[a-z_]+\]$/i.test(Strin
  * texto. "[audio]" e "[imagem]" somem quando há o que mostrar no lugar.
  */
 export function CorpoDaMensagem({ m, saida }: { m: Mensagem; saida: boolean }) {
-  const { data: link } = useLinkDaMidia(m.media_salva);
+  const { data: buscada } = useMidiaQueFalta(m);
+  const { data: link } = useLinkDaMidia(m.media_salva ?? buscada?.media_salva);
+  const transcricao = m.transcricao ?? buscada?.transcricao ?? null;
   /* Só o arquivo guardado (link assinado): o media_url é o link cifrado do WhatsApp ou o da
      YCloud, que só abre com a chave — no navegador viraria player e foto quebrados. Sem
      arquivo guardado, a bolha mostra o marcador "[audio]"/"[imagem]". */
@@ -662,7 +664,7 @@ export function CorpoDaMensagem({ m, saida }: { m: Mensagem; saida: boolean }) {
   const audio = m.tipo === 'audio';
   const imagem = m.tipo === 'imagem';
   const temMidia = (audio || imagem) && !!url;
-  const mostrarTexto = m.conteudo && !(ehMarcador(m.conteudo) && (temMidia || m.transcricao));
+  const mostrarTexto = m.conteudo && !(ehMarcador(m.conteudo) && (temMidia || transcricao));
 
   return (
     <>
@@ -673,12 +675,12 @@ export function CorpoDaMensagem({ m, saida }: { m: Mensagem; saida: boolean }) {
         </a>
       )}
       {mostrarTexto && <p className="break-words leading-snug whitespace-pre-wrap">{m.conteudo}</p>}
-      {audio && m.transcricao && (
+      {audio && transcricao && (
         <p className="text-[12.5px] italic whitespace-pre-wrap break-words mt-1 text-[var(--wa-texto3)]">
-          “{m.transcricao}”
+          “{transcricao}”
         </p>
       )}
-      {audio && !m.transcricao && !saida && (
+      {audio && !transcricao && !saida && (
         <p className="text-[10.5px] text-[var(--wa-texto2)] mt-0.5">Sem transcrição</p>
       )}
     </>
