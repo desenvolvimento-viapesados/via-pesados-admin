@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Loader2, Send, QrCode, RefreshCw, ChevronDown, Check, Settings2, Radio, Bot, Pin, ArrowLeft, Smile,
 } from 'lucide-react';
@@ -696,6 +696,24 @@ function QrDialog({ qr, onClose, onRefazer }: {
   onClose: () => void;
   onRefazer: (i: Instancia) => void;
 }) {
+  const qc = useQueryClient();
+  const instanciaId = qr?.instancia.id;
+  /* Depois de escanear, o celular conecta mas a tela não sabe: pergunta a
+     cada 3 s e fecha sozinha quando o número fica ligado. */
+  useEffect(() => {
+    if (!instanciaId) return;
+    let parado = false;
+    const t = setInterval(async () => {
+      const { data } = await supabase.functions.invoke('wa-acao', { body: { acao: 'estado', instancia_id: instanciaId } });
+      if (parado || (data as { estado?: string } | null)?.estado !== 'open') return;
+      parado = true;
+      clearInterval(t);
+      qc.invalidateQueries({ queryKey: ['wa', 'instancias'] });
+      toast.success('Conectado');
+      onClose();
+    }, 3000);
+    return () => { parado = true; clearInterval(t); };
+  }, [instanciaId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!qr) return null;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
