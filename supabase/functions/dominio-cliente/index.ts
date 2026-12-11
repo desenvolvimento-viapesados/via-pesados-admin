@@ -291,6 +291,14 @@ Deno.serve(async (req) => {
       for (const m of mx) manter.push({ tipo: 'MX', nome: raiz, valor: m });
       for (const t of txt) manter.push({ tipo: 'TXT', nome: raiz, valor: t.length > 60 ? `${t.slice(0, 57)}…` : t });
 
+      /* Foto do DNS ANTES de mexer, guardada a cada preparo (a mais antiga é a
+         original). Sem ela não havia como devolver o domínio ao site antigo:
+         foi o que faltou na RD Heróis da Estrada em 11/12/2026. */
+      await db.from('dominio_antes').insert({
+        client_id: c.id, dominio: d,
+        registros: { ns, provedor, a, aaaa, cname: cn, www_a: wwwA, www_cname: wwwC, mx, txt },
+      }).then(({ error }: { error: unknown }) => { if (error) console.error('dominio_antes:', error); });
+
       return json(200, {
         ok: true, dominio: d, provedor, painel, apagar, criar, manter,
         dns_no_ar: soa.length > 0 || ns.length > 0,
